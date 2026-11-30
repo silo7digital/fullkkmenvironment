@@ -9,7 +9,7 @@
 .shop-header{display:flex;align-items:center;gap:24px;padding:12px 6vw;border-bottom:1px solid var(--line)}
 .shop-header .brand{margin-right:auto}.shop-intro{padding:64px 6vw 40px}
 .shop-intro h1{font:900 clamp(64px,10vw,150px)/.9 Impact,'Arial Narrow',sans-serif;letter-spacing:.015em}
-.shop-stripe{background-image:url('website-checker-wide.png');background-size:auto 100%;background-color:var(--black)}
+.shop-stripe{background-image:url('website-checker-wide.png');background-size:cover;background-repeat:no-repeat;background-position:center;background-color:var(--black)}
 .shop-catalogue{padding:36px 6vw 80px;min-height:60vh}.categories,.featured{display:flex;flex-wrap:wrap;gap:10px}
 .categories button,.featured button{font:700 12px Inter,Arial,sans-serif;padding:12px 15px;border:1px solid #555;background:transparent;color:var(--white);cursor:pointer}
 .categories button[aria-pressed=true],.featured button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
@@ -18,8 +18,8 @@
 .featured{margin-bottom:26px}.results-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:28px 0}
 .results-head h2{font:900 clamp(24px,4vw,40px)/1.1 Inter,Arial,sans-serif;letter-spacing:-.02em}
 .reset{background:transparent;border:0;color:var(--white);font:inherit;text-decoration:underline;cursor:pointer}
-.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 22px}
-.product{min-width:0}.product-image{aspect-ratio:1;background:var(--paper);color:#555;display:grid;place-items:center;font-size:12px}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:64px 48px}
+.product{min-width:0}.product-image{width:100%;max-width:220px;aspect-ratio:1;background:var(--paper);color:#555;display:grid;place-items:center;font-size:12px}
 .product h3{font:700 18px/1.3 Inter,Arial,sans-serif;letter-spacing:0;margin:10px 0}
 .product .meta{margin:18px 0 6px}.product p{font-size:13px;line-height:1.6}.product button{cursor:pointer}
 .shop-note{color:#aaa;font-size:12px;line-height:1.6}.shop-footer{display:block;padding:25px 6vw;border-top:1px solid var(--line)}
