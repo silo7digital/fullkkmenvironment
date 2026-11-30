@@ -29,6 +29,12 @@ dialog button{cursor:pointer}.empty{padding:45px 0;line-height:1.6}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:4px}
 @media(max-width:850px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.products{grid-template-columns:1fr}.shop-intro{padding-top:40px}.results-head{align-items:start}.shop-header{gap:12px}}
+
+.categories button,.featured button,.product .btn,dialog .btn{transition:background-color .2s,border-color .2s,color .2s}
+.reset{transition:color .2s}
+.categories button:hover,.featured button:hover,.product .btn:hover,dialog .btn:hover{background:var(--red);border-color:var(--red);color:#fff}
+.reset:hover{color:var(--red)}
+@media(prefers-reduced-motion:reduce){.categories button,.featured button,.product .btn,dialog .btn,.reset{transition:none}}
 </style>
 </head>
 <body>
