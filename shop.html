@@ -1,1 +1,67 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shop — Kelly K Ministries</title><link rel="stylesheet" href="styles.css"></head><body><main class="route-page"><a class="route-back" href="index.html">← KKM / HOME</a><p class="kicker red">From KKM</p><h1>Carry the<br><span>message.</span></h1><p class="lede">Shop page in development.</p></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Shop — Kelly K Ministries</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+.shop-header{padding:12px 6vw;display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--line)}
+.shop-header .brand{margin-right:auto}
+.shop-main{min-height:75svh}
+.shop-intro{padding:64px 6vw 48px}
+.shop-intro h1{font-family:Impact,'Arial Narrow',sans-serif;font-size:clamp(64px,10vw,150px);line-height:.9;letter-spacing:.015em}
+.shop-catalogue{padding:40px 6vw 80px}
+.shop-filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:40px}
+.shop-filters button{font:700 12px Inter,Arial,sans-serif;padding:12px 16px;color:var(--white);background:transparent;border:1px solid #555;cursor:pointer}
+.shop-filters button[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+.shop-filters button:focus-visible{outline:2px solid var(--white);outline-offset:4px}
+.catalogue-status{border-top:1px solid var(--line);padding-top:28px}
+.catalogue-status h2{font:900 clamp(24px,4vw,38px)/1.1 Inter,Arial,sans-serif;letter-spacing:0}
+.catalogue-status p{color:#b9b9b9;line-height:1.6}
+.shop-footer{display:block;border-top:1px solid var(--line);padding:24px 6vw}
+@media(max-width:520px){.shop-header{gap:12px}.shop-header .brand img{max-width:110px}.shop-intro{padding-top:48px}}
+</style>
+</head>
+<body>
+<header class="shop-header">
+<a class="brand" href="index.html"><img src="Logo%20for%20dark%20background.png" alt="Kelly K Ministries home"></a>
+<a class="text-link" href="index.html">Home</a>
+</header>
+<main class="shop-main">
+<section class="shop-intro"><p class="kicker red">From KKM</p><h1>Carry the<br><span>message.</span></h1>
+<p class="lede">Books, journals, apparel and things made to carry the message beyond Sunday.</p></section>
+<div class="checker-break" style="background-image:url('website-checker-wide.png');background-size:auto 100%;background-color:var(--black)" aria-hidden="true"></div>
+<section class="shop-catalogue" aria-label="Shop catalogue">
+<nav class="shop-filters" aria-label="Product categories">
+<button type="button" aria-pressed="true" data-category="All">All</button>
+<button type="button" aria-pressed="false" data-category="New releases">New releases</button>
+<button type="button" aria-pressed="false" data-category="Apparel">Apparel</button>
+<button type="button" aria-pressed="false" data-category="Headwear">Headwear</button>
+<button type="button" aria-pressed="false" data-category="Books + journals">Books + journals</button>
+<button type="button" aria-pressed="false" data-category="Accessories">Accessories</button>
+<button type="button" aria-pressed="false" data-category="Music">Music</button>
+</nav>
+<div class="catalogue-status" role="status"><h2 id="category-title">All products</h2><p>The product catalogue is being prepared.</p></div>
+</section>
+</main>
+<footer class="shop-footer"><a class="text-link" href="index.html">Back to Kelly K Ministries →</a></footer>
+<script>
+const filters = document.querySelector('.shop-filters');
+function showCategory(category) {
+  const buttons = [...filters.querySelectorAll('button')];
+  if (!buttons.some(button => button.dataset.category === category)) category = 'All';
+  buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === category)));
+  document.querySelector('#category-title').textContent = category === 'All' ? 'All products' : category;
+}
+filters.addEventListener('click', event => {
+  const button = event.target.closest('button[data-category]');
+  if (!button) return;
+  showCategory(button.dataset.category);
+});
+showCategory(new URLSearchParams(location.search).get('category') || 'All');
+</script>
+</body>
+</html>
