@@ -35,7 +35,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .categories button:hover,.featured button:hover,.product .btn:hover,dialog .btn:hover{background:var(--red);border-color:var(--red);color:#fff}
 .reset:hover{color:var(--red)}
 @media(prefers-reduced-motion:reduce){.categories button,.featured button,.product .btn,dialog .btn,.reset{transition:none}}
-.product .price{color:var(--red)}
+.product .price{color:var(--red);font-size:24px;font-weight:900;line-height:1.2;margin:12px 0}
 </style>
 <link rel="stylesheet" href="typography.css?v=1">
 </head>
@@ -91,8 +91,8 @@ function render() {
     card.innerHTML='<div class="product-image" aria-hidden="true">Product image placeholder</div><p class="meta"></p><h3></h3><p class="price"></p><p class="shop-note"></p><button type="button" class="btn btn-outline">View details →</button>';
     card.querySelector('.meta').textContent=product.category;
     card.querySelector('h3').textContent=product.name;
-    card.querySelector('.price').textContent=money(product.price)+' · Sample price';
-    card.querySelector('.shop-note').textContent=product.format+' · '+product.availability;
+    card.querySelector('.price').textContent=money(product.price);
+    card.querySelector('.shop-note').textContent='Sample price · '+product.format+' · '+product.availability;
     card.querySelector('button').addEventListener('click',()=>{
       document.querySelector('#detail-title').textContent=product.name;
       document.querySelector('#detail-description').textContent=product.category+' · '+product.format+' · '+money(product.price)+' sample price'+(product.size.length?' · Sample sizes '+product.size.join(', '):'');
