@@ -1,0 +1,39 @@
+@font-face {
+  font-family: 'KKM Hero Heading';
+  src: url('fonts/HeadingNowTrial-58Heavy.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KKM Ticker Heading';
+  src: url('fonts/HeadingNowTrial-68Heavy.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+:root {
+  --font-display: 'KKM Hero Heading', sans-serif;
+  --font-body: Inter, Arial, sans-serif;
+}
+body, button, input, select, textarea, .meta, .kicker, .text-link, .btn {
+  font-family: var(--font-body);
+}
+h1, h2, .hero h1, .about-intro h1, .shop-intro h1,
+.about-copy h2, .results-head h2, dialog h2,
+#watch .section-head h2, #join h2, #mission h2,
+#shop .section-head h2, #ignited h2, #book h2, #support h2,
+#shop .category-grid strong, .category-grid strong, .stats b, .epk-card strong {
+  font-family: var(--font-display) !important;
+  font-weight: 900;
+}
+h3, h4, .feature-video h3, .teaching-list h4, .product h3,
+#watch .feature-caption h3, #watch .teaching-list h4 {
+  font-family: var(--font-body) !important;
+}
+.footer-ticker-track {
+  font-family: 'KKM Ticker Heading', sans-serif !important;
+}
+.mobile-nav {
+  font-family: var(--font-display);
+}
