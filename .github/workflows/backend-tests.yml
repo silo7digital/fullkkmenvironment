@@ -1,0 +1,25 @@
+name: Custom backend checks
+on:
+  push:
+    branches: [custom-backend-prototype]
+  pull_request:
+    paths: ['backend/**', 'admin.*', 'shop.html', '.github/workflows/backend-tests.yml']
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test custom API, authentication and persistence
+        run: python -m unittest backend.test_server -v
+      - name: Install browser test tools
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Test complete product editor journey
+        run: python -m backend.test_browser

@@ -1,0 +1,505 @@
+[
+  {
+    "id": "sample-0-0",
+    "name": "Think About That · Devotional",
+    "category": "Books",
+    "collection": "Think About That",
+    "format": "Book",
+    "price": 20,
+    "size": [],
+    "colour": [],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Books"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-0-1",
+    "name": "Think About That · Study Guide",
+    "category": "Books",
+    "collection": "Think About That",
+    "format": "PDF",
+    "price": 20,
+    "size": [],
+    "colour": [],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Books"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-0-2",
+    "name": "Beggar to Believer · Audiobook",
+    "category": "Music + Audiobooks",
+    "collection": "",
+    "format": "Audiobook",
+    "price": 20,
+    "size": [],
+    "colour": [],
+    "availability": "Coming soon",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Music + Audiobooks"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-1-0",
+    "name": "iThought · Guided Journal",
+    "category": "Books",
+    "collection": "",
+    "format": "Journal",
+    "price": 15,
+    "size": [],
+    "colour": [],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Books"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-1-1",
+    "name": "Stay in the Story · Journal",
+    "category": "Books",
+    "collection": "",
+    "format": "Journal",
+    "price": 15,
+    "size": [],
+    "colour": [],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Books"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-1-2",
+    "name": "TATFAM Journal",
+    "category": "Books",
+    "collection": "",
+    "format": "Journal",
+    "price": 15,
+    "size": [],
+    "colour": [],
+    "availability": "Coming soon",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Books"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-2-0",
+    "name": "Black Sheep Club · T-Shirt",
+    "category": "Apparel",
+    "collection": "Black Sheep Club",
+    "format": "Physical",
+    "price": 30,
+    "size": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colour": [
+      "Black",
+      "Red"
+    ],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Apparel"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-2-1",
+    "name": "ABIDE · T-Shirt",
+    "category": "Apparel",
+    "collection": "ABIDE",
+    "format": "Physical",
+    "price": 30,
+    "size": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colour": [
+      "Black",
+      "Red"
+    ],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Apparel"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-2-2",
+    "name": "Black Sheep Club · Hoodie",
+    "category": "Apparel",
+    "collection": "Black Sheep Club",
+    "format": "Physical",
+    "price": 30,
+    "size": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colour": [
+      "Black",
+      "Red"
+    ],
+    "availability": "Coming soon",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Apparel"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-3-0",
+    "name": "YHWH · Signature Cap",
+    "category": "Headwear",
+    "collection": "YHWH",
+    "format": "Physical",
+    "price": 50,
+    "size": [
+      "One size"
+    ],
+    "colour": [
+      "White",
+      "Black",
+      "Pink",
+      "Red",
+      "Baby Blue",
+      "Black with Red YHWH"
+    ],
+    "availability": "Preview",
+    "url": "yhwh-cap.html",
+    "image": "https://static.wixstatic.com/media/e1df27_9e9ad9cf36284075a9ff1a1d1e34f8e5~mv2.png",
+    "status": "published",
+    "description": "YHWH design with a message about renewing your mind inside the cap.",
+    "categories": [
+      "Headwear"
+    ],
+    "images": [
+      "https://static.wixstatic.com/media/e1df27_9e9ad9cf36284075a9ff1a1d1e34f8e5~mv2.png"
+    ],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-3-1",
+    "name": "YHWH · Thunder Cap",
+    "category": "Headwear",
+    "collection": "YHWH",
+    "format": "Physical",
+    "price": 40,
+    "size": [
+      "One size"
+    ],
+    "colour": [
+      "Black",
+      "Red"
+    ],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Headwear"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-3-2",
+    "name": "YHWH / HOPE · Beanie",
+    "category": "Headwear",
+    "collection": "YHWH",
+    "format": "Physical",
+    "price": 40,
+    "size": [
+      "One size"
+    ],
+    "colour": [
+      "Black",
+      "Red"
+    ],
+    "availability": "Coming soon",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Headwear"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-4-0",
+    "name": "Black Sheep Club · Sticker Pack",
+    "category": "Accessories",
+    "collection": "Black Sheep Club",
+    "format": "Physical",
+    "price": 10,
+    "size": [],
+    "colour": [],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Accessories"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-4-1",
+    "name": "Just Pray · Jet Tag",
+    "category": "Accessories",
+    "collection": "",
+    "format": "Physical",
+    "price": 10,
+    "size": [],
+    "colour": [],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Accessories"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-4-2",
+    "name": "KKM · Phone Grip",
+    "category": "Accessories",
+    "collection": "",
+    "format": "Physical",
+    "price": 10,
+    "size": [],
+    "colour": [],
+    "availability": "Coming soon",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Accessories"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-5-0",
+    "name": "Oh Son! · Tumbler",
+    "category": "Home + Gifts",
+    "collection": "",
+    "format": "Physical",
+    "price": 25,
+    "size": [],
+    "colour": [],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Home + Gifts"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-5-1",
+    "name": "KKM · Coaster Set",
+    "category": "Home + Gifts",
+    "collection": "",
+    "format": "Physical",
+    "price": 25,
+    "size": [],
+    "colour": [],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Home + Gifts"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-5-2",
+    "name": "KKM · Tapestry",
+    "category": "Home + Gifts",
+    "collection": "",
+    "format": "Physical",
+    "price": 25,
+    "size": [],
+    "colour": [],
+    "availability": "Coming soon",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Home + Gifts"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-6-0",
+    "name": "Palm Tree Parables · Album",
+    "category": "Music + Audiobooks",
+    "collection": "",
+    "format": "Music download",
+    "price": 5,
+    "size": [],
+    "colour": [],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Music + Audiobooks"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-6-1",
+    "name": "No More Counterfeit · EP",
+    "category": "Music + Audiobooks",
+    "collection": "",
+    "format": "Music download",
+    "price": 5,
+    "size": [],
+    "colour": [],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Music + Audiobooks"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-6-2",
+    "name": "This Means War · EP",
+    "category": "Music + Audiobooks",
+    "collection": "",
+    "format": "Music download",
+    "price": 5,
+    "size": [],
+    "colour": [],
+    "availability": "Coming soon",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Music + Audiobooks"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-7-0",
+    "name": "Think About That · Book Bundle",
+    "category": "Bundles",
+    "collection": "Think About That",
+    "format": "Physical",
+    "price": 45,
+    "size": [],
+    "colour": [],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Bundles"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-7-1",
+    "name": "Guided Journal Bundle",
+    "category": "Bundles",
+    "collection": "",
+    "format": "Physical",
+    "price": 45,
+    "size": [],
+    "colour": [],
+    "availability": "Preview",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Bundles"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  },
+  {
+    "id": "sample-7-2",
+    "name": "Jet Tag Bundle",
+    "category": "Bundles",
+    "collection": "",
+    "format": "Physical",
+    "price": 45,
+    "size": [],
+    "colour": [],
+    "availability": "Coming soon",
+    "status": "published",
+    "description": "Placeholder product for the KKM shop prototype.",
+    "categories": [
+      "Bundles"
+    ],
+    "images": [],
+    "variants": [],
+    "stock": 0
+  }
+]
