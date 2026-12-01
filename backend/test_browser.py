@@ -100,7 +100,11 @@ def run():
                 stock_page.get_by_label('Reason',exact=True).fill('Browser stocktake test')
                 stock_page.get_by_role('button',name='Save stock count →',exact=True).click()
                 stock_page.get_by_text('Stock count saved.',exact=True).wait_for()
+                assert stock_page.locator('#stock summary').all_text_contents()[:3]==['New Releases','Limited Editions','Sale Items']
+                stock_page.locator('#low-stock details[data-category="Books"] summary').click()
                 assert 'Browser test journal · Standard · 4 available' in stock_page.locator('#low-stock').inner_text()
+                stock_page.locator('#sellers details[data-category="Books"] summary').click()
+                assert 'Browser test journal' in stock_page.locator('#sellers').inner_text()
                 stock_page.close()
 
                 page.get_by_role("button",name="Sign out").click()
