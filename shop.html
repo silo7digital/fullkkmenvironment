@@ -45,7 +45,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <section class="shop-intro"><p class="kicker red">From KKM</p><h1>Carry the<br><span>message.</span></h1><p class="lede">Books, journals, apparel and things made to carry the message beyond Sunday.</p><p class="shop-note">Shop preview · The YHWH Signature Cap has a product demo. Other products, prices and options are placeholders.</p></section>
 <div class="checker-break shop-stripe" aria-hidden="true"></div>
 <section class="shop-catalogue" aria-label="Shop catalogue">
-<nav class="categories" aria-label="Product categories"><button type="button" data-category="All" aria-pressed="true">All</button><button type="button" data-category="New Releases" aria-pressed="false">New Releases</button><button type="button" data-category="Limited Editions" aria-pressed="false">Limited Editions</button><button type="button" data-category="Sale" aria-pressed="false">Sale</button><button type="button" data-category="Apparel" aria-pressed="false">Apparel</button><button type="button" data-category="Headwear" aria-pressed="false">Headwear</button><button type="button" data-category="Books" aria-pressed="false">Books</button><button type="button" data-category="Accessories" aria-pressed="false">Accessories</button><button type="button" data-category="Music + Audiobooks" aria-pressed="false">Music + Audiobooks</button><button type="button" data-category="Bundles" aria-pressed="false">Bundles</button></nav>
+<nav class="categories" aria-label="Product categories"><button type="button" data-category="All" aria-pressed="true">All</button><button type="button" data-category="New Releases" aria-pressed="false">New Releases</button><button type="button" data-category="Limited Editions" aria-pressed="false">Limited Editions</button><button type="button" data-category="Sale" aria-pressed="false">Sale Items</button><button type="button" data-category="Apparel" aria-pressed="false">Apparel</button><button type="button" data-category="Headwear" aria-pressed="false">Headwear</button><button type="button" data-category="Books" aria-pressed="false">Books</button><button type="button" data-category="Accessories" aria-pressed="false">Accessories</button><button type="button" data-category="Music + Audiobooks" aria-pressed="false">Music + Audiobooks</button><button type="button" data-category="Bundles" aria-pressed="false">Bundles</button></nav>
 <form id="filters" role="search" aria-label="Filter products">
 <div class="filters">
 <label>Search<input type="search" name="search" placeholder="Search products"></label>
@@ -81,7 +81,7 @@ function render() {
   if (values.sort === 'Name A–Z') filtered.sort((a,b) => a.name.localeCompare(b.name));
   if (values.sort === 'Price low to high') filtered.sort((a,b) => a.price-b.price);
   if (values.sort === 'Price high to low') filtered.sort((a,b) => b.price-a.price);
-  document.querySelector('#category-title').textContent = category === 'All' ? 'All products' : category;
+  document.querySelector('#category-title').textContent = category === 'All' ? 'All products' : category === 'Sale' ? 'Sale Items' : category;
   document.querySelector('#count').textContent = filtered.length + ' placeholder products';
   document.querySelectorAll('[data-category]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.category===category)));
   grid.replaceChildren();
