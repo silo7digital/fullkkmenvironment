@@ -223,12 +223,16 @@ $('#logout').addEventListener('click',async()=>{
 });
 $('#search').addEventListener('input',list);
 $('#new').addEventListener('click',()=>{if(canLeave()){edit();form.elements.name.focus();}});
+$('#discard').addEventListener('click',()=>{
+  edit(selected);
+  message('Unsaved product changes discarded.');
+});
 $('#add-variant').addEventListener('click',()=>{if($('#variants').children.length>=100)return message('Use at most 100 variants.');addVariant();dirty=true;});
 form.addEventListener('input',event=>{if(!event.target.closest('#taxonomy-manager'))dirty=true;});
 $('#upload').addEventListener('change',async event=>{
   const files=[...event.target.files];
   if(files.length+images.length>12){message('Use at most 12 images.');event.target.value='';return;}
-  $('#save').disabled=true;event.target.disabled=true;
+  $('#save').disabled=true;$('#discard').disabled=true;event.target.disabled=true;
   try{
     for(const file of files){
       if(file.size>5*1024*1024)throw new Error('Images must be under 5 MB.');
@@ -237,19 +241,19 @@ $('#upload').addEventListener('change',async event=>{
       drawPhotos();updateImageOptions();
     }
     message('Images uploaded. Save the product to apply them.');
-  }catch(error){message(error.message);}finally{$('#save').disabled=false;event.target.disabled=false;event.target.value='';}
+  }catch(error){message(error.message);}finally{$('#save').disabled=false;$('#discard').disabled=false;event.target.disabled=false;event.target.value='';}
 });
 form.addEventListener('submit',async event=>{
-  event.preventDefault();$('#save').disabled=true;
+  event.preventDefault();$('#save').disabled=true;$('#discard').disabled=true;
   const values=new FormData(form);
   const variants=[...document.querySelectorAll('.variant')].map(row=>Object.fromEntries([...row.querySelectorAll('[data-field]')].map(input=>[input.dataset.field,input.dataset.field==='stock'?Number(input.value):input.value])));
   const product={revision:selected?.revision||0,name:values.get('name'),description:values.get('description'),price:Number(values.get('price')),stock:Number(values.get('stock')),format:values.get('format'),subcategory:values.get('subcategory'),collection:values.get('collection'),status:values.get('status'),categories:values.getAll('category'),images,variants,size:selected?.size||[],colour:selected?.colour||[]};
-  if(!product.categories.length){message('Choose at least one category.');$('#save').disabled=false;return;}
+  if(!product.categories.length){message('Choose at least one category.');$('#save').disabled=false;$('#discard').disabled=false;return;}
   try{
     const result=await api(selected?'products/'+selected.id:'products',selected?'PUT':'POST',product);
     products=(await api('products')).products;edit(result.product);
     message(result.product.status==='published'?'Product saved and published to the development shop.':'Draft saved. It is hidden from the development shop.');
-  }catch(error){message(error.message);}finally{$('#save').disabled=false;}
+  }catch(error){message(error.message);}finally{$('#save').disabled=false;$('#discard').disabled=false;}
 });
 window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
 (async()=>{try{await start(await api('session'));}catch(error){if(error.message.includes('Sign in'))showLogin();else{$('#offline').hidden=false;message(error.message);}}})();
