@@ -86,7 +86,7 @@ def listing(db):
     for product in products(db).values():
         for key,variant in slots(product):
             held=reserved(db,product["id"],key);on_hand=variant.get("stock",0)
-            rows.append({"product_id":product["id"],"sku":key,"name":product["name"],"variant":" / ".join(x for x in [variant.get("colour"),variant.get("size")] if x) or "Standard",
+            rows.append({"product_id":product["id"],"sku":key,"name":product["name"],"variant":(" / ".join(x for x in [variant.get("colour"),variant.get("size")] if x) if key else "Standard"),
                          "stock":on_hand,"reserved":held,"available":on_hand-held,"low_stock":on_hand-held<=5,
                          "price":product["price"],"status":product.get("status","draft")})
     return rows
@@ -117,7 +117,7 @@ def create_order(db,data):
         quantity=integer(line.get("quantity"),1,10000)
         if quantity>option.get("stock",0)-reserved(db,product["id"],key):
             raise InventoryError("Insufficient available stock for "+product["name"]+".")
-        clean.append({"product_id":product["id"],"sku":key,"name":product["name"],"variant":" / ".join(x for x in [option.get("colour"),option.get("size")] if x) or "Standard",
+        clean.append({"product_id":product["id"],"sku":key,"name":product["name"],"variant":(" / ".join(x for x in [option.get("colour"),option.get("size")] if x) if key else "Standard"),
                       "quantity":quantity,"unit_cents":unit_price(product),"returned":0})
     order_id="TEST-"+secrets.token_hex(5).upper()
     payload={"lines":clean,"total_cents":sum(l["quantity"]*l["unit_cents"] for l in clean),"refunded_cents":0}
