@@ -29,7 +29,7 @@ function list() {
   }));
   const unassigned = matching.filter(product=>!(product.categories || [product.category]).some(category=>categories.includes(category)));
   if(unassigned.length) groups.push({category:'Uncategorised',products:unassigned});
-  groups.filter(group=>group.products.length).forEach(group=>{
+  groups.filter(group=>!query || group.products.length).forEach(group=>{
     const section=document.createElement('details');
     section.className='product-category';section.dataset.category=group.category;
     section.open=!!query || openGroups.has(group.category) || group.products.some(product=>selected?.id===product.id);
@@ -42,6 +42,9 @@ function list() {
       button.addEventListener('click',()=>{if(canLeave())edit(product)});
       items.append(button);
     });
+    if(!group.products.length){
+      const empty=document.createElement('p');empty.className='note';empty.textContent='No products in this category yet.';items.append(empty);
+    }
     section.append(heading,items);$('#list').append(section);
   });
   if(!matching.length){
