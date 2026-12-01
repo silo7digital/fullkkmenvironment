@@ -76,7 +76,7 @@ def run():
                 page.locator('#taxonomy-message').get_by_text('Removed Test category.',exact=True).wait_for()
 
 
-                stock_page=browser.new_page()
+                stock_page=page.context.new_page()
                 stock_page.goto(origin+'/inventory.html')
                 stock_page.locator('#app').wait_for(state='visible')
                 stock_page.locator('#order-form').locator('..').locator('summary').click()
