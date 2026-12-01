@@ -45,7 +45,7 @@ class BackendTest(unittest.TestCase):
 
     def product(self, **overrides):
         return {"name": "Test cap", "description": "Mock content", "price": 25.50,
-                "stock": 4, "status": "draft", "categories": ["Headwear", "Limited Editions"],
+                "stock": 4, "status": "draft", "format": "Headwear", "subcategory": "Cap", "categories": ["Headwear", "Limited Editions"],
                 "images": [], "variants": [{"colour":"Red","size":"One size","stock":4,"image":""}], **overrides}
 
     def test_auth_and_private_files(self):
@@ -94,6 +94,38 @@ class BackendTest(unittest.TestCase):
         for bad in [self.product(price=-1),self.product(stock=1.5),self.product(categories=["unknown"]),self.product(images=["javascript:alert(1)"]),self.product(variants=[{"stock":-1}])]:
             self.assertEqual(self.request("POST","/api/admin/products",bad)[0],400)
         self.assertEqual(self.request("POST","/api/admin/images",{"data":base64.b64encode(b"<svg></svg>").decode()})[0],400)
+
+
+    def test_taxonomy_management_and_persistence(self):
+        expected = {
+            "Apparel": ["Hoody", "Tee"],
+            "Headwear": ["Cap", "Beanie"],
+            "Book": ["Book", "Devotional", "Journal", "Study guide", "Digital download"],
+            "Accessory": ["Sticker pack", "Keychain", "Magnet", "Phone grip", "Coaster", "Tumbler", "Tapestry", "Patch", "Wristband"],
+            "Music": ["Digital download"],
+        }
+        self.assertEqual(self.request("GET", "/api/taxonomy")[1]["taxonomy"], expected)
+        body = {"action":"add","kind":"format","name":"Test type"}
+        self.assertEqual(self.request("POST","/api/admin/taxonomy",body)[0],401)
+        self.login()
+        self.assertEqual(self.request("POST","/api/admin/taxonomy",body)[0],200)
+        self.assertEqual(self.request("POST","/api/admin/taxonomy",body)[0],400)
+        sub = {"action":"add","kind":"subcategory","parent":"Test type","name":"Test subtype"}
+        self.assertEqual(self.request("POST","/api/admin/taxonomy",sub)[0],200)
+        status, saved, _ = self.request("POST","/api/admin/products",self.product(format="Test type",subcategory="Test subtype"))
+        self.assertEqual(status,201)
+        self.assertEqual(self.request("POST","/api/admin/taxonomy",{**body,"action":"remove"})[0],400)
+        self.assertEqual(self.request("POST","/api/admin/taxonomy",{**sub,"action":"remove"})[0],400)
+        self.assertEqual(self.request("POST","/api/admin/products",self.product(format="Headwear",subcategory="Tee"))[0],400)
+        self.server.shutdown();self.server.server_close();self.thread.join()
+        self.server=make_server(self.temp.name,self.password,port=0)
+        self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()
+        self.login()
+        self.assertEqual(self.request("GET","/api/taxonomy")[1]["taxonomy"]["Test type"],["Test subtype"])
+        product_id=saved["product"]["id"]
+        self.assertEqual(self.request("PUT","/api/admin/products/"+product_id,self.product())[0],200)
+        self.assertEqual(self.request("POST","/api/admin/taxonomy",{**sub,"action":"remove"})[0],200)
+        self.assertEqual(self.request("POST","/api/admin/taxonomy",{**body,"action":"remove"})[0],200)
 
     def test_login_rate_limit(self):
         for _ in range(10):

@@ -106,7 +106,7 @@ function render() {
     card.querySelector('button').addEventListener('click',()=>{
       if (product.url) { location.href=product.url; return; }
       document.querySelector('#detail-title').textContent=product.name;
-      document.querySelector('#detail-description').textContent=(product.description ? product.description+' · ' : '')+product.category+' · '+product.format+' · '+money(product.price)+' sample price'+(product.size.length?' · Sample sizes '+product.size.join(', '):'');
+      document.querySelector('#detail-description').textContent=(product.description ? product.description+' · ' : '')+(product.subcategory ? product.subcategory+' · ' : '')+product.category+' · '+product.format+' · '+money(product.price)+' sample price'+(product.size.length?' · Sample sizes '+product.size.join(', '):'');
       document.querySelector('#details').showModal();
     });
     grid.append(card);
@@ -139,6 +139,12 @@ render();
     const data=await response.json();
     if(!Array.isArray(data.products))throw new Error('Catalogue unavailable.');
     products=data.products;liveCatalogue=true;
+    const taxonomyResponse=await fetch('api/taxonomy',{cache:'no-store'});
+    if(!taxonomyResponse.ok)throw new Error('Product formats unavailable. Please try again.');
+    const taxonomyData=await taxonomyResponse.json();
+    const formatSelect=form.elements.format;
+    formatSelect.replaceChildren(new Option('All',''));
+    Object.keys(taxonomyData.taxonomy).forEach(name=>formatSelect.append(new Option(name,name)));
     document.querySelector('.shop-intro .shop-note').textContent='Custom shop prototype · Test products only. No live payments.';
     render();
   } catch(error) {

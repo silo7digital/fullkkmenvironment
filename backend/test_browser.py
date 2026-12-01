@@ -24,6 +24,8 @@ def run():
                 page.get_by_label("Description",exact=True).fill("Mock journal loaded using our custom admin.")
                 page.get_by_label("Price (USD)").fill("19.50")
                 page.get_by_label("Stock quantity").fill("8")
+                page.get_by_label("Format",exact=True).select_option("Book")
+                page.get_by_label("Subcategory",exact=True).select_option("Journal")
                 page.get_by_label("Books",exact=True).check()
                 page.get_by_label("Limited Editions",exact=True).check()
                 page.get_by_label("Status",exact=True).select_option("draft")
@@ -55,6 +57,24 @@ def run():
                 page.locator('details[data-category="Books"]').get_by_role("button",name="Browser test journal · published").click()
                 assert page.locator('details[data-category="Books"]').get_attribute('open') is not None
                 assert page.get_by_label("Product name",exact=True).input_value()=="Browser test journal"
+                assert page.get_by_label("Format",exact=True).input_value()=="Book"
+                assert page.get_by_label("Subcategory",exact=True).input_value()=="Journal"
+
+                page.locator('#taxonomy-manager summary').click()
+                page.locator('#new-format-name').fill('Test category')
+                page.get_by_role('button',name='Add category +',exact=True).click()
+                page.locator('#taxonomy-message').get_by_text('Added Test category.',exact=True).wait_for()
+                page.locator('#new-subcategory-name').fill('Test subcategory')
+                page.get_by_role('button',name='Add subcategory +',exact=True).click()
+                page.locator('#taxonomy-message').get_by_text('Added Test subcategory.',exact=True).wait_for()
+                assert page.get_by_label('Format',exact=True).input_value()=='Book'
+                page.once('dialog',lambda dialog:dialog.accept())
+                page.get_by_role('button',name='Remove subcategory',exact=True).click()
+                page.locator('#taxonomy-message').get_by_text('Removed Test subcategory.',exact=True).wait_for()
+                page.once('dialog',lambda dialog:dialog.accept())
+                page.get_by_role('button',name='Remove category',exact=True).click()
+                page.locator('#taxonomy-message').get_by_text('Removed Test category.',exact=True).wait_for()
+
                 page.get_by_role("button",name="Sign out").click()
                 page.locator("#login").wait_for(state="visible")
                 browser.close()

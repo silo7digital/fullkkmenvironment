@@ -17,6 +17,33 @@ ROOT = Path(__file__).resolve().parent.parent
 CATEGORIES = ["New Releases", "Limited Editions", "Sale", "Apparel", "Headwear", "Books", "Accessories", "Music + Audiobooks", "Bundles"]
 MAX_BODY = 8 * 1024 * 1024
 
+DEFAULT_TAXONOMY = {
+    "Apparel": ["Hoody", "Tee"],
+    "Headwear": ["Cap", "Beanie"],
+    "Book": ["Book", "Devotional", "Journal", "Study guide", "Digital download"],
+    "Accessory": ["Sticker pack", "Keychain", "Magnet", "Phone grip", "Coaster", "Tumbler", "Tapestry", "Patch", "Wristband"],
+    "Music": ["Digital download"],
+}
+
+def legacy_classification(product):
+    name = product.get("name", "").lower()
+    category = product.get("category", "")
+    old_format = product.get("format", "")
+    if old_format in ["Audiobook", "Music download"] or category == "Music + Audiobooks":
+        return "Music", "Digital download"
+    if category == "Apparel":
+        return "Apparel", "Hoody" if "hood" in name else "Tee"
+    if category == "Headwear":
+        return "Headwear", "Beanie" if "beanie" in name else "Cap"
+    if category in ["Books", "Books + Journals", "Books + Study Guides", "Journals"] or old_format in ["Book", "Journal", "PDF"]:
+        subtype = "Digital download" if old_format == "PDF" else "Journal" if "journal" in name else "Study guide" if "study guide" in name else "Devotional" if "devotional" in name else "Book"
+        return "Book", subtype
+    for subtype in DEFAULT_TAXONOMY["Accessory"]:
+        if subtype.lower() in name:
+            return "Accessory", subtype
+    return "", ""  # Do not invent a classification for unmatched legacy items.
+
+
 class Invalid(ValueError):
     pass
 
@@ -36,7 +63,7 @@ def image_url(value):
         return value
     raise Invalid("Use an uploaded image or an HTTPS image URL.")
 
-def validate(data, product_id):
+def validate(data, product_id, taxonomy):
     if not isinstance(data, dict):
         raise Invalid("Product must be an object.")
     name = text(data.get("name", ""), 200)
@@ -69,9 +96,12 @@ def validate(data, product_id):
             raise Invalid("Variant stock must be a whole number.")
         clean_variants.append({"colour": text(variant.get("colour", ""), 80), "size": text(variant.get("size", ""), 40), "stock": count, "image": image_url(variant.get("image", ""))})
     images = [image_url(x) for x in images if x]
-    fmt = text(data.get("format", "Physical"), 60)
-    if fmt not in ["Physical", "Book", "Journal", "PDF", "Audiobook", "Music download"]:
-        raise Invalid("Invalid product format.")
+    fmt = text(data.get("format", ""), 80)
+    subcategory = text(data.get("subcategory", ""), 80)
+    if fmt not in taxonomy:
+        raise Invalid("Choose a format.")
+    if subcategory not in taxonomy[fmt]:
+        raise Invalid("Choose a subcategory for the selected format.")
     sizes = data.get("size", [])
     colours = data.get("colour", [])
     if not isinstance(sizes, list) or not isinstance(colours, list) or len(sizes) > 100 or len(colours) > 100:
@@ -82,7 +112,7 @@ def validate(data, product_id):
             "image": images[0] if images else "", "variants": clean_variants,
             "size": list(dict.fromkeys([v["size"] for v in clean_variants if v["size"]] or [text(x, 40) for x in sizes])),
             "colour": list(dict.fromkeys([v["colour"] for v in clean_variants if v["colour"]] or [text(x, 80) for x in colours])),
-            "collection": text(data.get("collection", ""), 100), "format": fmt,
+            "collection": text(data.get("collection", ""), 100), "format": fmt, "subcategory": subcategory,
             "availability": "Preview", "updated": int(time.time())}
 
 class Catalogue:
@@ -106,6 +136,15 @@ class Catalogue:
                     db.execute("INSERT INTO products VALUES (?, ?)", (product["id"], json.dumps(product)))
                 db.execute("INSERT INTO metadata VALUES ('seeded','1')")
 
+            if not db.execute("SELECT 1 FROM metadata WHERE key='taxonomy'").fetchone():
+                db.execute("INSERT INTO metadata VALUES ('taxonomy',?)", (json.dumps(DEFAULT_TAXONOMY),))
+            for product_id, raw in db.execute("SELECT id,data FROM products").fetchall():
+                product = json.loads(raw)
+                if "subcategory" not in product:
+                    product["format"], product["subcategory"] = legacy_classification(product)
+                    db.execute("UPDATE products SET data=? WHERE id=?", (json.dumps(product), product_id))
+
+
     def connect(self):
         return sqlite3.connect(self.db)
 
@@ -113,6 +152,52 @@ class Catalogue:
         with self.connect() as db:
             products = [json.loads(row[0]) for row in db.execute("SELECT data FROM products ORDER BY rowid")]
         return products if admin else [p for p in products if p["status"] == "published"]
+
+
+    def taxonomy(self):
+        with self.connect() as db:
+            return json.loads(db.execute("SELECT value FROM metadata WHERE key='taxonomy'").fetchone()[0])
+
+    def change_taxonomy(self, data):
+        if not isinstance(data, dict):
+            raise Invalid("Invalid category change.")
+        action = data.get("action")
+        kind = data.get("kind")
+        name = text(data.get("name", ""), 80)
+        parent = text(data.get("parent", ""), 80)
+        if action not in ["add", "remove"] or kind not in ["format", "subcategory"] or not name:
+            raise Invalid("Enter a category or subcategory name.")
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            taxonomy = json.loads(db.execute("SELECT value FROM metadata WHERE key='taxonomy'").fetchone()[0])
+            products = [json.loads(row[0]) for row in db.execute("SELECT data FROM products")]
+            if kind == "format":
+                if action == "add":
+                    if len(taxonomy) >= 50 or any(x.casefold() == name.casefold() for x in taxonomy):
+                        raise Invalid("That category already exists, or the category limit has been reached.")
+                    taxonomy[name] = []
+                else:
+                    if name not in taxonomy:
+                        raise Invalid("Category not found.")
+                    if any(p.get("format") == name for p in products):
+                        raise Invalid("Move products to another format before removing this category.")
+                    del taxonomy[name]
+            else:
+                if parent not in taxonomy:
+                    raise Invalid("Choose a category first.")
+                if action == "add":
+                    if len(taxonomy[parent]) >= 100 or any(x.casefold() == name.casefold() for x in taxonomy[parent]):
+                        raise Invalid("That subcategory already exists, or the subcategory limit has been reached.")
+                    taxonomy[parent].append(name)
+                else:
+                    if name not in taxonomy[parent]:
+                        raise Invalid("Subcategory not found.")
+                    if any(p.get("format") == parent and p.get("subcategory") == name for p in products):
+                        raise Invalid("Move products to another subcategory before removing this one.")
+                    taxonomy[parent].remove(name)
+            db.execute("UPDATE metadata SET value=? WHERE key='taxonomy'", (json.dumps(taxonomy),))
+        return taxonomy
+
 
 def handler_for(catalogue):
     class Handler(BaseHTTPRequestHandler):
@@ -165,12 +250,14 @@ def handler_for(catalogue):
 
         def do_GET(self):
             path = urlsplit(self.path).path
+            if path == "/api/taxonomy":
+                return self.reply(200, {"taxonomy": catalogue.taxonomy()})
             if path == "/api/products":
                 return self.reply(200, {"products": catalogue.products()})
             if path == "/api/admin/session":
                 if not self.authorised():
                     return
-                return self.reply(200, {"csrf": self.session()[1]["csrf"], "categories": CATEGORIES})
+                return self.reply(200, {"csrf": self.session()[1]["csrf"], "categories": CATEGORIES, "taxonomy": catalogue.taxonomy()})
             if path == "/api/admin/products":
                 if not self.authorised():
                     return
@@ -224,9 +311,11 @@ def handler_for(catalogue):
                     catalogue.sessions = {k:v for k,v in catalogue.sessions.items() if v["expires"] > time.time()}
                     catalogue.sessions[token] = {"csrf": csrf, "expires": time.time() + 8 * 3600}
                     secure = "; Secure" if os.environ.get("KKM_SECURE_COOKIE") == "1" else ""
-                    return self.reply(200, {"csrf": csrf, "categories": CATEGORIES}, {"Set-Cookie": f"kkm_admin={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800{secure}"})
+                    return self.reply(200, {"csrf": csrf, "categories": CATEGORIES, "taxonomy": catalogue.taxonomy()}, {"Set-Cookie": f"kkm_admin={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800{secure}"})
                 if not self.authorised(True):
                     return
+                if path == "/api/admin/taxonomy" and self.command == "POST":
+                    return self.reply(200, {"taxonomy": catalogue.change_taxonomy(self.body())})
                 if path == "/api/admin/logout" and self.command == "POST":
                     catalogue.sessions.pop(self.session()[0], None)
                     return self.reply(200, {"ok": True}, {"Set-Cookie": "kkm_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"})
@@ -253,14 +342,14 @@ def handler_for(catalogue):
                     return self.reply(201, {"url": "/uploads/" + filename})
                 if path == "/api/admin/products" and self.command == "POST":
                     product_id = secrets.token_hex(12)
-                    product = validate(self.body(), product_id)
+                    product = validate(self.body(), product_id, catalogue.taxonomy())
                     with catalogue.connect() as db:
                         db.execute("INSERT INTO products VALUES (?,?)", (product_id, json.dumps(product)))
                     return self.reply(201, {"product": product})
                 match = re.fullmatch(r"/api/admin/products/([a-zA-Z0-9_-]+)", path)
                 if match and self.command == "PUT":
                     product_id = match[1]
-                    product = validate(self.body(), product_id)
+                    product = validate(self.body(), product_id, catalogue.taxonomy())
                     with catalogue.connect() as db:
                         old = db.execute("SELECT data FROM products WHERE id=?", (product_id,)).fetchone()
                         if not old:
@@ -272,7 +361,9 @@ def handler_for(catalogue):
                         db.execute("UPDATE products SET data=? WHERE id=?", (json.dumps(product), product_id))
                     return self.reply(200, {"product": product})
                 return self.reply(404, {"error": "Not found."})
-            except (Invalid, ValueError, TypeError, OverflowError):
+            except Invalid as error:
+                return self.reply(400, {"error": str(error)})
+            except (ValueError, TypeError, OverflowError):
                 return self.reply(400, {"error": "Invalid request. Check the product fields and image format."})
 
     return Handler

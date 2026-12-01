@@ -1,6 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const form = $('#editor');
-let csrf = '', products = [], categories = [], selected = null, images = [], dirty = false;
+let csrf = '', products = [], categories = [], selected = null, images = [], dirty = false, taxonomy = {};
 const message = text => $('#message').textContent = text;
 async function api(path, method='GET', body) {
   const response = await fetch('/api/admin/' + path, {
@@ -88,10 +88,64 @@ function addVariant(variant={}) {
   remove.addEventListener('click',()=>{row.remove();dirty=true;});
   row.append(fields,label,remove);$('#variants').append(row);updateImageOptions();select.value=variant.image||'';
 }
+
+function fillSubcategories(value='') {
+  const select=form.elements.subcategory;
+  select.replaceChildren(new Option('Choose a subcategory',''));
+  (taxonomy[form.elements.format.value] || []).forEach(name=>select.append(new Option(name,name)));
+  select.disabled=!(taxonomy[form.elements.format.value] || []).length;
+  select.value=(taxonomy[form.elements.format.value] || []).includes(value)?value:'';
+}
+function fillFormats(value='', subcategory='') {
+  const select=form.elements.format;
+  select.replaceChildren(new Option('Choose a format',''));
+  Object.keys(taxonomy).forEach(name=>select.append(new Option(name,name)));
+  select.value=Object.hasOwn(taxonomy,value)?value:'';
+  fillSubcategories(subcategory);
+}
+function fillManagerSubcategories() {
+  const select=$('#manage-subcategory');
+  select.replaceChildren();
+  (taxonomy[$('#manage-format').value] || []).forEach(name=>select.append(new Option(name,name)));
+  $('#remove-subcategory').disabled=!select.options.length;
+  $('#add-subcategory').disabled=!$('#manage-format').value;
+  $('#remove-format').disabled=!$('#manage-format').value;
+}
+function fillManager(preferred='') {
+  const select=$('#manage-format');
+  const current=preferred || select.value;
+  select.replaceChildren();
+  Object.keys(taxonomy).forEach(name=>select.append(new Option(name,name)));
+  if(Object.hasOwn(taxonomy,current))select.value=current;
+  fillManagerSubcategories();
+}
+async function changeTaxonomy(action,kind,name,parent='') {
+  const status=$('#taxonomy-message');
+  if(!name.trim()){status.textContent='Enter a name first.';return;}
+  if(action==='remove' && !confirm('Remove '+name+'?'))return;
+  const buttons=[...$('#taxonomy-manager').querySelectorAll('button')];
+  buttons.forEach(button=>button.disabled=true);
+  try {
+    const result=await api('taxonomy','POST',{action,kind,name:name.trim(),parent});
+    const fmt=form.elements.format.value, sub=form.elements.subcategory.value;
+    taxonomy=result.taxonomy;fillFormats(fmt,sub);fillManager(kind==='format'&&action==='add'?name.trim():parent);
+    $('#new-format-name').value='';$('#new-subcategory-name').value='';
+    status.textContent=action==='add'?'Added '+name.trim()+'.':'Removed '+name+'.';
+  } catch(error) {status.textContent=error.message;}
+  finally {buttons.forEach(button=>button.disabled=false);fillManagerSubcategories();}
+}
+form.elements.format.addEventListener('change',()=>fillSubcategories());
+$('#manage-format').addEventListener('change',fillManagerSubcategories);
+$('#add-format').addEventListener('click',()=>changeTaxonomy('add','format',$('#new-format-name').value));
+$('#remove-format').addEventListener('click',()=>changeTaxonomy('remove','format',$('#manage-format').value));
+$('#add-subcategory').addEventListener('click',()=>changeTaxonomy('add','subcategory',$('#new-subcategory-name').value,$('#manage-format').value));
+$('#remove-subcategory').addEventListener('click',()=>changeTaxonomy('remove','subcategory',$('#manage-subcategory').value,$('#manage-format').value));
+
 function edit(product=null) {
   selected=product; form.reset();images=[...(product?.images || (product?.image?[product.image]:[]))];
   $('#editor-title').textContent=product?'Edit product':'New product';
-  for(const key of ['name','description','price','stock','format','collection','status']) {
+  fillFormats(product?.format||'',product?.subcategory||'');
+  for(const key of ['name','description','price','stock','collection','status']) {
     if(product && product[key]!==undefined)form.elements[key].value=product[key];
   }
   $('#categories').replaceChildren();
@@ -107,6 +161,8 @@ function edit(product=null) {
 }
 async function start(data) {
   csrf=data.csrf;categories=data.categories;
+  if(!data.taxonomy)throw new Error('The backend update needs a server restart.');
+  taxonomy=data.taxonomy;fillManager();
   products=(await api('products')).products;
   $('#login').hidden=true;$('#dashboard').hidden=false;$('#logout').hidden=false;
   edit();message('');
@@ -124,7 +180,7 @@ $('#logout').addEventListener('click',async()=>{
 $('#search').addEventListener('input',list);
 $('#new').addEventListener('click',()=>{if(canLeave()){edit();form.elements.name.focus();}});
 $('#add-variant').addEventListener('click',()=>{if($('#variants').children.length>=100)return message('Use at most 100 variants.');addVariant();dirty=true;});
-form.addEventListener('input',()=>dirty=true);
+form.addEventListener('input',event=>{if(!event.target.closest('#taxonomy-manager'))dirty=true;});
 $('#upload').addEventListener('change',async event=>{
   const files=[...event.target.files];
   if(files.length+images.length>12){message('Use at most 12 images.');event.target.value='';return;}
@@ -143,7 +199,7 @@ form.addEventListener('submit',async event=>{
   event.preventDefault();$('#save').disabled=true;
   const values=new FormData(form);
   const variants=[...document.querySelectorAll('.variant')].map(row=>Object.fromEntries([...row.querySelectorAll('[data-field]')].map(input=>[input.dataset.field,input.dataset.field==='stock'?Number(input.value):input.value])));
-  const product={name:values.get('name'),description:values.get('description'),price:Number(values.get('price')),stock:Number(values.get('stock')),format:values.get('format'),collection:values.get('collection'),status:values.get('status'),categories:values.getAll('category'),images,variants,size:selected?.size||[],colour:selected?.colour||[]};
+  const product={name:values.get('name'),description:values.get('description'),price:Number(values.get('price')),stock:Number(values.get('stock')),format:values.get('format'),subcategory:values.get('subcategory'),collection:values.get('collection'),status:values.get('status'),categories:values.getAll('category'),images,variants,size:selected?.size||[],colour:selected?.colour||[]};
   if(!product.categories.length){message('Choose at least one category.');$('#save').disabled=false;return;}
   try{
     const result=await api(selected?'products/'+selected.id:'products',selected?'PUT':'POST',product);
