@@ -38,3 +38,19 @@ Python's built-in HTTP server is used only for development. Production needs a h
 GitHub Actions runs API/integration checks and a real Chromium journey: sign in, upload an image, save a draft, publish, load it through the shop, open details, reload and sign out. Test storage is disposable on the runner. See the **Custom backend checks** workflow.
 
 API tests: **python -m unittest backend.test_server -v**
+
+
+## Stock and reporting
+
+Open **/inventory.html** after signing into the product editor, or use **Stock & reports** in its header.
+
+- Stock on hand, reserved stock and available stock are tracked per colour/size variant.
+- Test orders reserve stock for 15 minutes. Simulated successful payment deducts stock once; failed, cancelled or expired orders release their reservations.
+- The API supports multi-line test orders; the initial screen creates one line per test order.
+- Returns record a simulated refund at the original order price, with optional restocking. Return references and successful payment status changes are idempotent.
+- Physical stock counts require a reason and create a ledger entry. Product-editor stock changes also create ledger entries and cannot reduce stock below current reservations.
+- Reports show gross sales, refunds, net sales, paid orders, units, best sellers, current low stock and stock movements. A CSV export includes summaries, inventory and movements.
+- Reporting date boundaries are UTC. Stock and low-stock figures show current positions, not historic inventory valuations. Low stock is currently five or fewer available units.
+- All transactions use the same SQLite database and are retained across restarts. This remains prototype storage in the Codespace, not a backup.
+- **No live payment integration, webhook or public checkout has been enabled.** The existing cap cart still uses its original standalone demonstration data. Inventory changes are exercised through the authenticated test-order screen, not that cart.
+- No tax, shipping, customer records or real refunds are processed. Report totals describe merchandise test sales only.
