@@ -39,7 +39,7 @@ function renderCart() {
     const price = document.createElement('p');
     price.className = 'cart-item-price';
     price.textContent = money(item.quantity*50);
-    text.append(title,description,options,price);
+    text.append(title,description,options);
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = 'Remove';
@@ -51,7 +51,8 @@ function renderCart() {
       document.querySelector('#cart-heading').setAttribute('tabindex','-1');
       document.querySelector('#cart-heading').focus({preventScroll:true});
     });
-    row.append(imageLink,text,remove);
+    text.append(remove);
+    row.append(imageLink,text,price);
     container.append(row);
   });
   if (!cart.length) container.textContent = 'Your demo cart is empty.';
