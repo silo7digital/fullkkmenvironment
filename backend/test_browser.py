@@ -52,6 +52,34 @@ def run():
                 cap.locator('#purchase select[name="colour"]').select_option('Black')
                 assert cap.locator('#main-photo').get_attribute('src')==assigned[1]
                 cap.close()
+                # Fixture stock exists only in the disposable Actions database.
+                page.locator('#variants [data-field="stock"]').nth(1).fill('3')
+                page.get_by_role('button',name='Save product →').click()
+                page.get_by_text('Product saved and published to the development shop.',exact=True).wait_for()
+                customer=browser.new_context()
+                purchase=customer.new_page()
+                purchase.goto(origin+'/yhwh-cap.html')
+                purchase.locator('#purchase select[name="colour"]').select_option('Black')
+                purchase.get_by_role('button',name='Add to demo cart →',exact=True).click()
+                purchase.get_by_role('link',name='View cart',exact=True).click()
+                purchase.get_by_role('button',name='Proceed to test checkout →',exact=True).click()
+                purchase.get_by_text('Ready to place a test order. No payment will be taken.',exact=True).wait_for()
+                purchase.get_by_role('button',name='Place test order →',exact=True).click()
+                purchase.get_by_role('heading',name='Test order confirmed',exact=True).wait_for()
+                reference=purchase.locator('#order-reference').inner_text().split(': ')[1]
+                purchase.reload()
+                purchase.get_by_role('heading',name='Test order confirmed',exact=True).wait_for()
+                audit=page.request.get(origin+'/api/admin/orders').json()['orders']
+                assert next(order for order in audit if order['id']==reference)['status']=='paid'
+                stocks=page.request.get(origin+'/api/admin/inventory').json()['inventory']
+                assert next(row for row in stocks if row['product_id']=='sample-3-0' and row['variant']=='Black / One size')['stock']==2
+                customer.close()
+                # Restore the existing editor-report fixture independently of this sale.
+                page.request.post(origin+'/api/admin/returns',data={'order_id':reference,'line':0,'quantity':1,'restock':True,'request_id':'browser-checkout-return'},headers={'X-CSRF-Token':page.request.get(origin+'/api/admin/session').json()['csrf']})
+                page.reload()
+                page.locator('#dashboard').wait_for(state='visible')
+                page.locator('#list details[data-category="Headwear"] summary').click()
+                page.get_by_role('button',name='YHWH · Signature Cap · published',exact=True).click()
                 page.locator('#variants select').first.select_option(original[1])
                 assert page.locator('#variants .variant-preview').first.get_attribute('src')==original[1]
                 page.once('dialog',lambda dialog:dialog.accept())

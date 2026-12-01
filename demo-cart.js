@@ -61,12 +61,6 @@ function renderCart() {
   document.querySelector('#cart-link').textContent = 'Demo cart ('+cart.reduce((sum,item)=>sum+item.quantity,0)+')';
 }
 document.querySelector('#checkout').addEventListener('click',()=>{
-  if (!cart.length) return;
-  const total = cart.reduce((sum,item)=>sum+item.quantity*50,0);
-  const order = cart.map(item=>item.quantity+' × '+item.colour).join(', ');
-  cart = [];
-  const saved = saveCart();
-  renderCart();
-  document.querySelector('#order-status').textContent = 'Test order complete · '+order+' · '+money(total)+'. Nothing was charged or shipped.'+(saved?'':' Browser storage could not be updated.');
+  if(cart.length)location.href='checkout.html';
 });
 renderCart();

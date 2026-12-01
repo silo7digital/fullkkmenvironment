@@ -315,6 +315,12 @@ def handler_for(catalogue):
         def mutate(self):
             path = urlsplit(self.path).path
             try:
+                if path == "/api/test-checkout" and self.command == "POST":
+                    # JSON plus a custom header prevents cross-site form submissions.
+                    origin=self.headers.get("Origin")
+                    if self.headers.get("X-KKM-Test-Checkout")!="1" or (origin and urlsplit(origin).netloc!=self.headers.get("Host")):
+                        return self.reply(403, {"error":"Open checkout from the development shop."})
+                    return self.reply(200, inventory.checkout(catalogue,self.body()))
                 if path == "/api/admin/login" and self.command == "POST":
                     data = self.body()
                     if not isinstance(data, dict):

@@ -33,6 +33,39 @@ def init(db):
     db.execute("CREATE TABLE IF NOT EXISTS stock_ledger (id INTEGER PRIMARY KEY, created INTEGER, product_id TEXT, sku TEXT, change INTEGER, reason TEXT, order_id TEXT)")
     db.execute("CREATE TABLE IF NOT EXISTS order_events (id INTEGER PRIMARY KEY, created INTEGER, order_id TEXT, kind TEXT, amount INTEGER, data TEXT)")
 
+def checkout(catalogue, data):
+    """Commit a simulated storefront sale once, using server prices and stock."""
+    if not isinstance(data, dict) or set(data) - {"lines", "request_id", "total_cents", "review"}:
+        raise InventoryError("Use test checkout without personal or payment details.")
+    lines=data.get("lines")
+    if not isinstance(lines,list) or not 1<=len(lines)<=50 or any(not isinstance(line,dict) for line in lines):
+        raise InventoryError("Choose valid cart items.")
+    canonical=json.dumps(lines,sort_keys=True,separators=(",",":"))
+    with catalogue.connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("CREATE TABLE IF NOT EXISTS storefront_checkouts (request_id TEXT PRIMARY KEY, cart TEXT NOT NULL, receipt TEXT NOT NULL)")
+        reference=data.get("request_id")
+        if data.get("review") is not True or reference is not None:
+            if not isinstance(reference,str) or not 16<=len(reference)<=100:
+                raise InventoryError("A checkout reference is required.")
+            previous=db.execute("SELECT cart,receipt FROM storefront_checkouts WHERE request_id=?",(reference,)).fetchone()
+            if previous:
+                if previous[0]!=canonical:
+                    raise InventoryError("This checkout reference belongs to a different cart.")
+                return json.loads(previous[1])
+        order_id=create_order(db,{"lines":lines})
+        order=json.loads(db.execute("SELECT data FROM test_orders WHERE id=?",(order_id,)).fetchone()[0])
+        receipt={"reference":order_id, "lines":order["lines"], "total_cents":order["total_cents"], "test_only":True}
+        if data.get("review") is True:
+            db.execute("DELETE FROM test_orders WHERE id=?",(order_id,))
+            receipt.pop("reference")
+            return receipt
+        if type(data.get("total_cents")) is not int or data["total_cents"]!=order["total_cents"]:
+            raise InventoryError("Prices changed. Review your checkout again.")
+        change_status(db,{"order_id":order_id,"status":"paid"})
+        db.execute("INSERT INTO storefront_checkouts VALUES (?,?,?)",(reference,canonical,json.dumps(receipt)))
+        return receipt
+
 def expire(db):
     db.execute("UPDATE test_orders SET status='expired' WHERE status='pending' AND expires<=?",(now(),))
 
