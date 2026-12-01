@@ -49,7 +49,7 @@ def run():
                 cap.locator('.thumbnails[data-saved-order="true"]').wait_for()
                 assert cap.locator('.thumbnails img').evaluate_all('(items)=>items.map(item=>item.getAttribute("src"))')==expected
                 assert cap.locator('#main-photo').get_attribute('src')==expected[0]
-                cap.get_by_label('Colour',exact=True).select_option('Black')
+                cap.locator('#purchase select[name="colour"]').select_option('Black')
                 assert cap.locator('#main-photo').get_attribute('src')==assigned[1]
                 cap.close()
                 page.locator('#variants select').first.select_option(original[1])
