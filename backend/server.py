@@ -1,0 +1,294 @@
+"""KKM custom catalogue prototype. No payment or customer data."""
+import base64
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import sqlite3
+import time
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parent.parent
+CATEGORIES = ["New Releases", "Limited Editions", "Sale", "Apparel", "Headwear", "Books", "Accessories", "Music + Audiobooks", "Bundles"]
+MAX_BODY = 8 * 1024 * 1024
+
+class Invalid(ValueError):
+    pass
+
+def text(value, limit=500):
+    if not isinstance(value, str) or len(value) > limit:
+        raise Invalid("Invalid text field.")
+    return value.strip()
+
+def image_url(value):
+    value = text(value, 2048)
+    if not value:
+        return ""
+    if re.fullmatch(r"/uploads/[a-f0-9]{32}\.(png|jpg|webp)", value):
+        return value
+    u = urlsplit(value)
+    if u.scheme == "https" and u.netloc and not u.username and not u.password:
+        return value
+    raise Invalid("Use an uploaded image or an HTTPS image URL.")
+
+def validate(data, product_id):
+    if not isinstance(data, dict):
+        raise Invalid("Product must be an object.")
+    name = text(data.get("name", ""), 200)
+    if not name:
+        raise Invalid("Product name is required.")
+    categories = data.get("categories", [])
+    if not isinstance(categories, list) or not categories or any(x not in CATEGORIES for x in categories):
+        raise Invalid("Choose at least one category.")
+    price = data.get("price")
+    if isinstance(price, bool) or not isinstance(price, (int, float)) or not 0 <= price <= 100000 or round(price, 2) != price:
+        raise Invalid("Enter a valid price with at most two decimal places.")
+    stock = data.get("stock", 0)
+    if type(stock) is not int or not 0 <= stock <= 1000000:
+        raise Invalid("Stock must be a whole number.")
+    status = data.get("status", "draft")
+    if status not in ["draft", "published"]:
+        raise Invalid("Invalid publication status.")
+    images = data.get("images", [])
+    variants = data.get("variants", [])
+    if not isinstance(images, list) or len(images) > 12:
+        raise Invalid("Use at most 12 images.")
+    if not isinstance(variants, list) or len(variants) > 100:
+        raise Invalid("Use at most 100 variants.")
+    clean_variants = []
+    for variant in variants:
+        if not isinstance(variant, dict):
+            raise Invalid("Invalid variant.")
+        count = variant.get("stock", 0)
+        if type(count) is not int or not 0 <= count <= 1000000:
+            raise Invalid("Variant stock must be a whole number.")
+        clean_variants.append({"colour": text(variant.get("colour", ""), 80), "size": text(variant.get("size", ""), 40), "stock": count, "image": image_url(variant.get("image", ""))})
+    images = [image_url(x) for x in images if x]
+    fmt = text(data.get("format", "Physical"), 60)
+    if fmt not in ["Physical", "Book", "Journal", "PDF", "Audiobook", "Music download"]:
+        raise Invalid("Invalid product format.")
+    sizes = data.get("size", [])
+    colours = data.get("colour", [])
+    if not isinstance(sizes, list) or not isinstance(colours, list) or len(sizes) > 100 or len(colours) > 100:
+        raise Invalid("Invalid product options.")
+    return {"id": product_id, "name": name, "description": text(data.get("description", ""), 10000),
+            "categories": list(dict.fromkeys(categories)), "category": categories[0],
+            "price": price, "stock": stock, "status": status, "images": images,
+            "image": images[0] if images else "", "variants": clean_variants,
+            "size": list(dict.fromkeys([v["size"] for v in clean_variants if v["size"]] or [text(x, 40) for x in sizes])),
+            "colour": list(dict.fromkeys([v["colour"] for v in clean_variants if v["colour"]] or [text(x, 80) for x in colours])),
+            "collection": text(data.get("collection", ""), 100), "format": fmt,
+            "availability": "Preview", "updated": int(time.time())}
+
+class Catalogue:
+    def __init__(self, directory, password):
+        if len(password) < 12:
+            raise ValueError("Choose an admin password of at least 12 characters.")
+        self.directory = Path(directory)
+        self.directory.mkdir(parents=True, exist_ok=True)
+        self.uploads = self.directory / "uploads"
+        self.uploads.mkdir(exist_ok=True)
+        self.db = self.directory / "catalogue.sqlite3"
+        self.salt = secrets.token_bytes(16)
+        self.password_hash = hashlib.scrypt(password.encode(), salt=self.salt, n=16384, r=8, p=1)
+        self.sessions = {}
+        self.attempts = {}
+        with self.connect() as db:
+            db.execute("CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT)")
+            if not db.execute("SELECT 1 FROM metadata WHERE key='seeded'").fetchone():
+                for product in json.loads((ROOT / "backend/seed.json").read_text()):
+                    db.execute("INSERT INTO products VALUES (?, ?)", (product["id"], json.dumps(product)))
+                db.execute("INSERT INTO metadata VALUES ('seeded','1')")
+
+    def connect(self):
+        return sqlite3.connect(self.db)
+
+    def products(self, admin=False):
+        with self.connect() as db:
+            products = [json.loads(row[0]) for row in db.execute("SELECT data FROM products ORDER BY rowid")]
+        return products if admin else [p for p in products if p["status"] == "published"]
+
+def handler_for(catalogue):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            pass  # Never put request bodies, passwords or cookies into logs.
+
+        def reply(self, status, data=None, headers=None, raw=None, mime="application/json"):
+            body = raw if raw is not None else json.dumps(data).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", mime)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "same-origin")
+            for key, value in (headers or {}).items():
+                self.send_header(key, value)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def body(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= MAX_BODY:
+                raise Invalid("Request is empty or too large.")
+            if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
+                raise Invalid("Expected JSON.")
+            return json.loads(self.rfile.read(length))
+
+        def session(self):
+            try:
+                cookie = SimpleCookie(self.headers.get("Cookie", ""))
+                token = cookie["kkm_admin"].value
+            except (KeyError, Exception):
+                return None
+            session = catalogue.sessions.get(token)
+            if not session or session["expires"] < time.time():
+                catalogue.sessions.pop(token, None)
+                return None
+            return token, session
+
+        def authorised(self, write=False):
+            session = self.session()
+            if not session:
+                self.reply(401, {"error": "Sign in to manage products."})
+                return False
+            if write and not hmac.compare_digest(self.headers.get("X-CSRF-Token", ""), session[1]["csrf"]):
+                self.reply(403, {"error": "Session check failed. Sign in again."})
+                return False
+            return True
+
+        def do_GET(self):
+            path = urlsplit(self.path).path
+            if path == "/api/products":
+                return self.reply(200, {"products": catalogue.products()})
+            if path == "/api/admin/session":
+                if not self.authorised():
+                    return
+                return self.reply(200, {"csrf": self.session()[1]["csrf"], "categories": CATEGORIES})
+            if path == "/api/admin/products":
+                if not self.authorised():
+                    return
+                return self.reply(200, {"products": catalogue.products(True)})
+            if path.startswith("/api/"):
+                return self.reply(404, {"error": "Not found."})
+            if path.startswith("/uploads/"):
+                if not re.fullmatch(r"/uploads/[a-f0-9]{32}\.(png|jpg|webp)", path):
+                    return self.reply(404, {"error": "Not found."})
+                file = catalogue.uploads / path.rsplit("/", 1)[1]
+            else:
+                decoded = unquote(path)
+                if decoded in ["/", "/admin"]:
+                    decoded = "/index.html" if decoded == "/" else "/admin.html"
+                relative = Path(decoded.lstrip("/"))
+                if any(part.startswith(".") for part in relative.parts) or relative.parts[:1] == ("backend",):
+                    return self.reply(404, {"error": "Not found."})
+                file = (ROOT / relative).resolve()
+                if not file.is_relative_to(ROOT):
+                    return self.reply(404, {"error": "Not found."})
+            types = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".ttf": "font/ttf", ".woff2": "font/woff2"}
+            if file.suffix.lower() not in types or not file.is_file():
+                return self.reply(404, {"error": "Not found."})
+            return self.reply(200, raw=file.read_bytes(), mime=types[file.suffix.lower()])
+
+        def do_POST(self):
+            self.mutate()
+
+        def do_PUT(self):
+            self.mutate()
+
+        def mutate(self):
+            path = urlsplit(self.path).path
+            try:
+                if path == "/api/admin/login" and self.command == "POST":
+                    data = self.body()
+                    if not isinstance(data, dict):
+                        raise Invalid("Invalid login.")
+                    ip = self.client_address[0]
+                    recent = [t for t in catalogue.attempts.get(ip, []) if t > time.time() - 300]
+                    catalogue.attempts[ip] = recent
+                    if len(recent) >= 10:
+                        return self.reply(429, {"error": "Too many attempts. Wait five minutes."})
+                    candidate = text(data.get("password", ""), 1024)
+                    attempt_hash = hashlib.scrypt(candidate.encode(), salt=catalogue.salt, n=16384, r=8, p=1)
+                    if not hmac.compare_digest(attempt_hash, catalogue.password_hash):
+                        recent.append(time.time())
+                        return self.reply(401, {"error": "Incorrect password."})
+                    token = secrets.token_urlsafe(32)
+                    csrf = secrets.token_urlsafe(32)
+                    catalogue.sessions = {k:v for k,v in catalogue.sessions.items() if v["expires"] > time.time()}
+                    catalogue.sessions[token] = {"csrf": csrf, "expires": time.time() + 8 * 3600}
+                    secure = "; Secure" if os.environ.get("KKM_SECURE_COOKIE") == "1" else ""
+                    return self.reply(200, {"csrf": csrf, "categories": CATEGORIES}, {"Set-Cookie": f"kkm_admin={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800{secure}"})
+                if not self.authorised(True):
+                    return
+                if path == "/api/admin/logout" and self.command == "POST":
+                    catalogue.sessions.pop(self.session()[0], None)
+                    return self.reply(200, {"ok": True}, {"Set-Cookie": "kkm_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"})
+                if path == "/api/admin/images" and self.command == "POST":
+                    data = self.body()
+                    if not isinstance(data, dict):
+                        raise Invalid("Invalid upload.")
+                    try:
+                        raw = base64.b64decode(data.get("data", ""), validate=True)
+                    except (ValueError, TypeError):
+                        raise Invalid("Invalid image data.")
+                    if not 0 < len(raw) <= 5 * 1024 * 1024:
+                        raise Invalid("Images must be under 5 MB.")
+                    if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+                        ext = "png"
+                    elif raw.startswith(b"\xff\xd8\xff"):
+                        ext = "jpg"
+                    elif raw.startswith(b"RIFF") and raw[8:12] == b"WEBP":
+                        ext = "webp"
+                    else:
+                        raise Invalid("Use a PNG, JPEG or WebP image.")
+                    filename = secrets.token_hex(16) + "." + ext
+                    (catalogue.uploads / filename).write_bytes(raw)
+                    return self.reply(201, {"url": "/uploads/" + filename})
+                if path == "/api/admin/products" and self.command == "POST":
+                    product_id = secrets.token_hex(12)
+                    product = validate(self.body(), product_id)
+                    with catalogue.connect() as db:
+                        db.execute("INSERT INTO products VALUES (?,?)", (product_id, json.dumps(product)))
+                    return self.reply(201, {"product": product})
+                match = re.fullmatch(r"/api/admin/products/([a-zA-Z0-9_-]+)", path)
+                if match and self.command == "PUT":
+                    product_id = match[1]
+                    product = validate(self.body(), product_id)
+                    with catalogue.connect() as db:
+                        old = db.execute("SELECT data FROM products WHERE id=?", (product_id,)).fetchone()
+                        if not old:
+                            return self.reply(404, {"error": "Product not found."})
+                        previous = json.loads(old[0])
+                        # Retain the approved existing cap demo link, never accept arbitrary URLs.
+                        if previous.get("url") == "yhwh-cap.html":
+                            product["url"] = "yhwh-cap.html"
+                        db.execute("UPDATE products SET data=? WHERE id=?", (json.dumps(product), product_id))
+                    return self.reply(200, {"product": product})
+                return self.reply(404, {"error": "Not found."})
+            except (Invalid, ValueError, TypeError, OverflowError):
+                return self.reply(400, {"error": "Invalid request. Check the product fields and image format."})
+
+    return Handler
+
+def make_server(directory, password, host="127.0.0.1", port=8000):
+    return ThreadingHTTPServer((host, port), handler_for(Catalogue(directory, password)))
+
+if __name__ == "__main__":
+    import getpass
+    password = os.environ.get("KKM_ADMIN_PASSWORD") or getpass.getpass("Choose a prototype admin password (12+ characters): ")
+    server = make_server(os.environ.get("KKM_DATA_DIR", str(ROOT / "backend/var")), password,
+                         os.environ.get("KKM_HOST", "127.0.0.1"), int(os.environ.get("PORT", "8000")))
+    print("KKM prototype ready at http://127.0.0.1:" + str(server.server_port) + "/admin")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()

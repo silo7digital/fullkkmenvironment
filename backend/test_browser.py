@@ -1,0 +1,60 @@
+"""Runs only in the temporary GitHub Actions runner, never on the user's laptop."""
+import base64
+import tempfile
+import threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from backend.server import make_server
+
+def run():
+    with tempfile.TemporaryDirectory() as directory:
+        server=make_server(directory,"browser-test-password",port=0)
+        worker=threading.Thread(target=server.serve_forever,daemon=True)
+        worker.start()
+        origin="http://127.0.0.1:"+str(server.server_port)
+        try:
+            with sync_playwright() as p:
+                browser=p.chromium.launch()
+                page=browser.new_page()
+                page.goto(origin+"/admin")
+                page.get_by_label("Admin password").fill("browser-test-password")
+                page.get_by_role("button",name="Sign in →").click()
+                page.locator("#dashboard").wait_for(state="visible")
+                page.get_by_label("Product name",exact=True).fill("Browser test journal")
+                page.get_by_label("Description",exact=True).fill("Mock journal loaded using our custom admin.")
+                page.get_by_label("Price (USD)").fill("19.50")
+                page.get_by_label("Stock quantity").fill("8")
+                page.get_by_label("Books",exact=True).check()
+                page.get_by_label("Limited Editions",exact=True).check()
+                page.get_by_label("Status",exact=True).select_option("draft")
+                png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j6hcAAAAASUVORK5CYII=")
+                page.locator("#upload").set_input_files({"name":"test.png","mimeType":"image/png","buffer":png})
+                page.get_by_text("Images uploaded. Save the product to apply them.",exact=True).wait_for()
+                page.get_by_role("button",name="Save product →").click()
+                page.get_by_text("Draft saved. It is hidden from the development shop.",exact=True).wait_for()
+                shop=browser.new_page()
+                shop.goto(origin+"/shop.html?category=Limited%20Editions")
+                shop.get_by_text("No products match these filters. Clear filters to see the catalogue.",exact=True).wait_for()
+                assert shop.get_by_role("heading",name="Browser test journal",exact=True).count()==0
+                page.get_by_label("Status",exact=True).select_option("published")
+                page.get_by_role("button",name="Save product →").click()
+                page.get_by_text("Product saved and published to the development shop.",exact=True).wait_for()
+                shop.reload()
+                shop.get_by_role("heading",name="Browser test journal",exact=True).wait_for()
+                assert shop.locator(".product img").count()==1
+                assert shop.locator(".product .price").inner_text()=="$19.50"
+                shop.get_by_role("button",name="View details →").click()
+                shop.get_by_role("dialog").wait_for()
+                assert "Mock journal loaded using our custom admin." in shop.locator("#detail-description").inner_text()
+                page.reload()
+                page.get_by_role("button",name="Browser test journal · published").click()
+                assert page.get_by_label("Product name",exact=True).input_value()=="Browser test journal"
+                page.get_by_role("button",name="Sign out").click()
+                page.locator("#login").wait_for(state="visible")
+                browser.close()
+                print("Browser journey passed: login, image upload, save draft, publish, catalogue filter, details and reload.")
+        finally:
+            server.shutdown();server.server_close();worker.join()
+
+if __name__=="__main__":
+    run()

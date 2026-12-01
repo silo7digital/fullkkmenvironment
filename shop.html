@@ -59,17 +59,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <footer class="shop-footer"><a class="text-link" href="index.html">Back to Kelly K Ministries →</a></footer>
 <dialog id="details" aria-labelledby="detail-title"><h2 id="detail-title"></h2><p id="detail-description"></p><p class="shop-note">Placeholder product. Ordering will be added as the shop develops.</p><form method="dialog"><button class="btn btn-dark">Close</button></form></dialog>
 <script>
-const products = [{"id":"sample-0-0","name":"Think About That · Devotional","category":"Books","collection":"Think About That","format":"Book","price":20,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-0-1","name":"Think About That · Study Guide","category":"Books","collection":"Think About That","format":"PDF","price":20,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-0-2","name":"Beggar to Believer · Audiobook","category":"Music + Audiobooks","collection":"","format":"Audiobook","price":20,"size":[],"colour":[],"availability":"Coming soon"},{"id":"sample-1-0","name":"iThought · Guided Journal","category":"Books","collection":"","format":"Journal","price":15,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-1-1","name":"Stay in the Story · Journal","category":"Books","collection":"","format":"Journal","price":15,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-1-2","name":"TATFAM Journal","category":"Books","collection":"","format":"Journal","price":15,"size":[],"colour":[],"availability":"Coming soon"},{"id":"sample-2-0","name":"Black Sheep Club · T-Shirt","category":"Apparel","collection":"Black Sheep Club","format":"Physical","price":30,"size":["S","M","L","XL"],"colour":["Black","Red"],"availability":"Preview"},{"id":"sample-2-1","name":"ABIDE · T-Shirt","category":"Apparel","collection":"ABIDE","format":"Physical","price":30,"size":["S","M","L","XL"],"colour":["Black","Red"],"availability":"Preview"},{"id":"sample-2-2","name":"Black Sheep Club · Hoodie","category":"Apparel","collection":"Black Sheep Club","format":"Physical","price":30,"size":["S","M","L","XL"],"colour":["Black","Red"],"availability":"Coming soon"},{"id":"sample-3-0","name":"YHWH · Signature Cap","category":"Headwear","collection":"YHWH","format":"Physical","price":50,"size":["One size"],"colour":["White","Black","Pink","Red","Baby Blue","Black with Red YHWH"],"availability":"Preview","url":"yhwh-cap.html","image":"https://static.wixstatic.com/media/e1df27_9e9ad9cf36284075a9ff1a1d1e34f8e5~mv2.png"},{"id":"sample-3-1","name":"YHWH · Thunder Cap","category":"Headwear","collection":"YHWH","format":"Physical","price":40,"size":["One size"],"colour":["Black","Red"],"availability":"Preview"},{"id":"sample-3-2","name":"YHWH / HOPE · Beanie","category":"Headwear","collection":"YHWH","format":"Physical","price":40,"size":["One size"],"colour":["Black","Red"],"availability":"Coming soon"},{"id":"sample-4-0","name":"Black Sheep Club · Sticker Pack","category":"Accessories","collection":"Black Sheep Club","format":"Physical","price":10,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-4-1","name":"Just Pray · Jet Tag","category":"Accessories","collection":"","format":"Physical","price":10,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-4-2","name":"KKM · Phone Grip","category":"Accessories","collection":"","format":"Physical","price":10,"size":[],"colour":[],"availability":"Coming soon"},{"id":"sample-5-0","name":"Oh Son! · Tumbler","category":"Home + Gifts","collection":"","format":"Physical","price":25,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-5-1","name":"KKM · Coaster Set","category":"Home + Gifts","collection":"","format":"Physical","price":25,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-5-2","name":"KKM · Tapestry","category":"Home + Gifts","collection":"","format":"Physical","price":25,"size":[],"colour":[],"availability":"Coming soon"},{"id":"sample-6-0","name":"Palm Tree Parables · Album","category":"Music + Audiobooks","collection":"","format":"Music download","price":5,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-6-1","name":"No More Counterfeit · EP","category":"Music + Audiobooks","collection":"","format":"Music download","price":5,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-6-2","name":"This Means War · EP","category":"Music + Audiobooks","collection":"","format":"Music download","price":5,"size":[],"colour":[],"availability":"Coming soon"},{"id":"sample-7-0","name":"Think About That · Book Bundle","category":"Bundles","collection":"Think About That","format":"Physical","price":45,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-7-1","name":"Guided Journal Bundle","category":"Bundles","collection":"","format":"Physical","price":45,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-7-2","name":"Jet Tag Bundle","category":"Bundles","collection":"","format":"Physical","price":45,"size":[],"colour":[],"availability":"Coming soon"}];
+let products = [{"id":"sample-0-0","name":"Think About That · Devotional","category":"Books","collection":"Think About That","format":"Book","price":20,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-0-1","name":"Think About That · Study Guide","category":"Books","collection":"Think About That","format":"PDF","price":20,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-0-2","name":"Beggar to Believer · Audiobook","category":"Music + Audiobooks","collection":"","format":"Audiobook","price":20,"size":[],"colour":[],"availability":"Coming soon"},{"id":"sample-1-0","name":"iThought · Guided Journal","category":"Books","collection":"","format":"Journal","price":15,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-1-1","name":"Stay in the Story · Journal","category":"Books","collection":"","format":"Journal","price":15,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-1-2","name":"TATFAM Journal","category":"Books","collection":"","format":"Journal","price":15,"size":[],"colour":[],"availability":"Coming soon"},{"id":"sample-2-0","name":"Black Sheep Club · T-Shirt","category":"Apparel","collection":"Black Sheep Club","format":"Physical","price":30,"size":["S","M","L","XL"],"colour":["Black","Red"],"availability":"Preview"},{"id":"sample-2-1","name":"ABIDE · T-Shirt","category":"Apparel","collection":"ABIDE","format":"Physical","price":30,"size":["S","M","L","XL"],"colour":["Black","Red"],"availability":"Preview"},{"id":"sample-2-2","name":"Black Sheep Club · Hoodie","category":"Apparel","collection":"Black Sheep Club","format":"Physical","price":30,"size":["S","M","L","XL"],"colour":["Black","Red"],"availability":"Coming soon"},{"id":"sample-3-0","name":"YHWH · Signature Cap","category":"Headwear","collection":"YHWH","format":"Physical","price":50,"size":["One size"],"colour":["White","Black","Pink","Red","Baby Blue","Black with Red YHWH"],"availability":"Preview","url":"yhwh-cap.html","image":"https://static.wixstatic.com/media/e1df27_9e9ad9cf36284075a9ff1a1d1e34f8e5~mv2.png"},{"id":"sample-3-1","name":"YHWH · Thunder Cap","category":"Headwear","collection":"YHWH","format":"Physical","price":40,"size":["One size"],"colour":["Black","Red"],"availability":"Preview"},{"id":"sample-3-2","name":"YHWH / HOPE · Beanie","category":"Headwear","collection":"YHWH","format":"Physical","price":40,"size":["One size"],"colour":["Black","Red"],"availability":"Coming soon"},{"id":"sample-4-0","name":"Black Sheep Club · Sticker Pack","category":"Accessories","collection":"Black Sheep Club","format":"Physical","price":10,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-4-1","name":"Just Pray · Jet Tag","category":"Accessories","collection":"","format":"Physical","price":10,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-4-2","name":"KKM · Phone Grip","category":"Accessories","collection":"","format":"Physical","price":10,"size":[],"colour":[],"availability":"Coming soon"},{"id":"sample-5-0","name":"Oh Son! · Tumbler","category":"Home + Gifts","collection":"","format":"Physical","price":25,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-5-1","name":"KKM · Coaster Set","category":"Home + Gifts","collection":"","format":"Physical","price":25,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-5-2","name":"KKM · Tapestry","category":"Home + Gifts","collection":"","format":"Physical","price":25,"size":[],"colour":[],"availability":"Coming soon"},{"id":"sample-6-0","name":"Palm Tree Parables · Album","category":"Music + Audiobooks","collection":"","format":"Music download","price":5,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-6-1","name":"No More Counterfeit · EP","category":"Music + Audiobooks","collection":"","format":"Music download","price":5,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-6-2","name":"This Means War · EP","category":"Music + Audiobooks","collection":"","format":"Music download","price":5,"size":[],"colour":[],"availability":"Coming soon"},{"id":"sample-7-0","name":"Think About That · Book Bundle","category":"Bundles","collection":"Think About That","format":"Physical","price":45,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-7-1","name":"Guided Journal Bundle","category":"Bundles","collection":"","format":"Physical","price":45,"size":[],"colour":[],"availability":"Preview"},{"id":"sample-7-2","name":"Jet Tag Bundle","category":"Bundles","collection":"","format":"Physical","price":45,"size":[],"colour":[],"availability":"Coming soon"}];
 const form = document.querySelector('#filters');
 const grid = document.querySelector('#products');
 let category = 'All';
+let liveCatalogue = false;
 const money = value => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(value);
 
 function render() {
   const values = Object.fromEntries(new FormData(form));
   const query = values.search.trim().toLowerCase();
   const filtered = products.filter(product =>
-    (category === 'All' || category === 'New Releases' || product.category === category) &&
+    (category === 'All' || (!liveCatalogue && category === 'New Releases') || (product.categories || [product.category]).includes(category)) &&
     (!query || product.name.toLowerCase().includes(query)) &&
     (!values.collection || product.collection === values.collection) &&
     (!values.format || product.format === values.format) &&
@@ -82,21 +83,21 @@ function render() {
   if (values.sort === 'Price low to high') filtered.sort((a,b) => a.price-b.price);
   if (values.sort === 'Price high to low') filtered.sort((a,b) => b.price-a.price);
   document.querySelector('#category-title').textContent = category === 'All' ? 'All products' : category;
-  document.querySelector('#count').textContent = filtered.length + ' placeholder products';
+  document.querySelector('#count').textContent = filtered.length + (liveCatalogue ? ' products' : ' placeholder products');
   document.querySelectorAll('[data-category]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.category===category)));
   grid.replaceChildren();
   filtered.forEach(product => {
     const card = document.createElement('article');
     card.className='product';
     card.innerHTML='<div class="product-image" aria-hidden="true">Product image placeholder</div><p class="meta"></p><h3></h3><p class="price"></p><p class="shop-note"></p><button type="button" class="btn btn-outline">View details →</button>';
-    if (product.url) {
+    if (product.image) {
       const image = document.createElement('img');
       image.src = product.image;
       image.alt = product.name;
       image.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block';
       card.querySelector('.product-image').replaceChildren(image);
       card.querySelector('.product-image').removeAttribute('aria-hidden');
-      card.querySelector('button').textContent = 'View product →';
+      if(product.url) card.querySelector('button').textContent = 'View product →';
     }
     card.querySelector('.meta').textContent=product.category;
     card.querySelector('h3').textContent=product.name;
@@ -105,7 +106,7 @@ function render() {
     card.querySelector('button').addEventListener('click',()=>{
       if (product.url) { location.href=product.url; return; }
       document.querySelector('#detail-title').textContent=product.name;
-      document.querySelector('#detail-description').textContent=product.category+' · '+product.format+' · '+money(product.price)+' sample price'+(product.size.length?' · Sample sizes '+product.size.join(', '):'');
+      document.querySelector('#detail-description').textContent=(product.description ? product.description+' · ' : '')+product.category+' · '+product.format+' · '+money(product.price)+' sample price'+(product.size.length?' · Sample sizes '+product.size.join(', '):'');
       document.querySelector('#details').showModal();
     });
     grid.append(card);
@@ -129,6 +130,22 @@ const requestedCategory=new URLSearchParams(location.search).get('category');
 const requested=({'New releases':'New Releases','Books + Journals':'Books','Books + journals':'Books','Books + Study Guides':'Books','Journals':'Books','Music':'Music + Audiobooks'})[requestedCategory] || requestedCategory;
 if(Array.from(document.querySelectorAll('[data-category]')).some(button=>button.dataset.category===requested))category=requested;
 render();
+(async()=>{
+  try {
+    const response=await fetch('api/products',{headers:{Accept:'application/json'},cache:'no-store'});
+    if(response.status===404)return; // Static GitHub Pages preview uses the existing mock catalogue.
+    if(!response.ok)throw new Error('Catalogue unavailable. Please try again.');
+    if(!(response.headers.get('content-type')||'').includes('application/json'))return;
+    const data=await response.json();
+    if(!Array.isArray(data.products))throw new Error('Catalogue unavailable.');
+    products=data.products;liveCatalogue=true;
+    document.querySelector('.shop-intro .shop-note').textContent='Custom shop prototype · Test products only. No live payments.';
+    render();
+  } catch(error) {
+    grid.replaceChildren();
+    document.querySelector('#count').textContent=error.message;
+  }
+})();
 </script>
 </body>
 </html>
