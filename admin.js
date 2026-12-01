@@ -33,7 +33,7 @@ function list() {
     const section=document.createElement('details');
     section.className='product-category';section.dataset.category=group.category;
     section.open=!!query || openGroups.has(group.category) || group.products.some(product=>selected?.id===product.id);
-    const heading=document.createElement('summary');heading.textContent=group.category;
+    const heading=document.createElement('summary');heading.textContent=group.category==='Sale'?'Sale Items':group.category;
     const items=document.createElement('div');items.className='category-products';
     group.products.forEach(product=>{
       const button=document.createElement('button');
@@ -99,7 +99,7 @@ function edit(product=null) {
     const label=document.createElement('label');const input=document.createElement('input');
     input.type='checkbox';input.name='category';input.value=category;
     input.checked=(product?.categories || [product?.category]).includes(category);
-    label.append(input,document.createTextNode(category));$('#categories').append(label);
+    label.append(input,document.createTextNode(category==='Sale'?'Sale Items':category));$('#categories').append(label);
   });
   $('#variants').replaceChildren();drawPhotos();(product?.variants||[]).forEach(addVariant);
   $('#cap-note').hidden=product?.url!=='yhwh-cap.html';
