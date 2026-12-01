@@ -61,12 +61,6 @@ function renderCart() {
   document.querySelector('#cart-link').textContent = 'Demo cart ('+cart.reduce((sum,item)=>sum+item.quantity,0)+')';
 }
 document.querySelector('#checkout').addEventListener('click',()=>{
-  if (!cart.length) return;
-  const total = cart.reduce((sum,item)=>sum+item.quantity*50,0);
-  const order = cart.map(item=>item.quantity+' × '+item.colour).join(', ');
-  cart = [];
-  const saved = saveCart();
-  renderCart();
-  document.querySelector('#order-status').textContent = 'Test order complete · '+order+' · '+money(total)+'. Nothing was charged or shipped.'+(saved?'':' Browser storage could not be updated.');
+  document.querySelector('#order-status').textContent='This is the static website preview. Test orders can only be placed in the connected development shop using the link below. Your cart has not been cleared.';
 });
 renderCart();
