@@ -45,7 +45,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <section class="shop-intro"><p class="kicker red">From KKM</p><h1>Carry the<br><span>message.</span></h1><p class="lede">Books, journals, apparel and things made to carry the message beyond Sunday.</p><p class="shop-note">Shop preview · The YHWH Signature Cap has a product demo. Other products, prices and options are placeholders.</p></section>
 <div class="checker-break shop-stripe" aria-hidden="true"></div>
 <section class="shop-catalogue" aria-label="Shop catalogue">
-<nav class="categories" aria-label="Product categories"><button type="button" data-category="All" aria-pressed="true">All</button><button type="button" data-category="Books + Journals" aria-pressed="false">Books + Journals</button><button type="button" data-category="Apparel" aria-pressed="false">Apparel</button><button type="button" data-category="Headwear" aria-pressed="false">Headwear</button><button type="button" data-category="Accessories" aria-pressed="false">Accessories</button><button type="button" data-category="Home + Gifts" aria-pressed="false">Home + Gifts</button><button type="button" data-category="Music + Audiobooks" aria-pressed="false">Music + Audiobooks</button><button type="button" data-category="Bundles" aria-pressed="false">Bundles</button></nav>
+<nav class="categories" aria-label="Product categories"><button type="button" data-category="All" aria-pressed="true">All</button><button type="button" data-category="New releases" aria-pressed="false">New releases</button><button type="button" data-category="Apparel" aria-pressed="false">Apparel</button><button type="button" data-category="Headwear" aria-pressed="false">Headwear</button><button type="button" data-category="Books + Journals" aria-pressed="false">Books + Journals</button><button type="button" data-category="Accessories" aria-pressed="false">Accessories</button><button type="button" data-category="Music + Audiobooks" aria-pressed="false">Music + Audiobooks</button></nav>
 <form id="filters" role="search" aria-label="Filter products">
 <div class="filters">
 <label>Search<input type="search" name="search" placeholder="Search products"></label>
@@ -69,7 +69,7 @@ function render() {
   const values = Object.fromEntries(new FormData(form));
   const query = values.search.trim().toLowerCase();
   const filtered = products.filter(product =>
-    (category === 'All' || product.category === category) &&
+    (category === 'All' || category === 'New releases' || product.category === category) &&
     (!query || product.name.toLowerCase().includes(query)) &&
     (!values.collection || product.collection === values.collection) &&
     (!values.format || product.format === values.format) &&
@@ -127,7 +127,7 @@ form.addEventListener('submit',event=>event.preventDefault());
 document.querySelector('#reset').addEventListener('click',()=>{form.reset();category='All';render();});
 const requestedCategory=new URLSearchParams(location.search).get('category');
 const requested=({'Books + journals':'Books + Journals','Books + Study Guides':'Books + Journals','Journals':'Books + Journals','Music':'Music + Audiobooks'})[requestedCategory] || requestedCategory;
-if(products.some(product=>product.category===requested))category=requested;
+if(requested === 'New releases' || products.some(product=>product.category===requested))category=requested;
 render();
 </script>
 </body>
