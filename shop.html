@@ -69,7 +69,7 @@ function render() {
   const values = Object.fromEntries(new FormData(form));
   const query = values.search.trim().toLowerCase();
   const filtered = products.filter(product =>
-    (category === 'All' || product.category === category) &&
+    (category === 'All' || product.category === category || (category === 'Books + journals' && ['Books + Study Guides','Journals'].includes(product.category))) &&
     (!query || product.name.toLowerCase().includes(query)) &&
     (!values.collection || product.collection === values.collection) &&
     (!values.format || product.format === values.format) &&
@@ -126,7 +126,7 @@ form.addEventListener('change',render);
 form.addEventListener('submit',event=>event.preventDefault());
 document.querySelector('#reset').addEventListener('click',()=>{form.reset();category='All';render();});
 const requested=new URLSearchParams(location.search).get('category');
-if(products.some(product=>product.category===requested))category=requested;
+if(requested === 'Books + journals' || products.some(product=>product.category===requested))category=requested;
 render();
 </script>
 </body>
