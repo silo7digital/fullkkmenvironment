@@ -75,6 +75,7 @@ async function loadSavedGallery() {
         if(!option.value)continue;
         const variant=product.variants?.find(v=>v.colour===option.value);
         const available=variant?.available ?? variant?.stock ?? 0;
+        option.value=option.value;
         option.textContent=option.value+(available<=0?' — Out of stock':'');
       }
       document.querySelector('.cap-price').textContent=money(product.price)+' USD';
