@@ -2,7 +2,19 @@ const photos = ["https://static.wixstatic.com/media/e1df27_9e9ad9cf36284075a9ff1
 const colours = ['White','Black','Pink','Red','Baby Blue','Black with Red YHWH'];
 const storageKey = 'kkm:demo:cap-cart';
 const form = document.querySelector('#purchase');
-let cart = [];
+let cart = [], stockProduct=null;
+const buy=form.querySelector('button[type="submit"]');
+buy.disabled=true;
+const stockNote=form.querySelector('.demo-note');
+function stockState(){
+  const colour=form.elements.colour.value;
+  const variant=stockProduct?.variants?.find(v=>v.colour===colour);
+  const available=variant?.available ?? variant?.stock ?? 0;
+  buy.disabled=!variant || available<=0;
+  buy.textContent=variant && available<=0?'Out of stock':'Add to demo cart →';
+  stockNote.textContent=!stockProduct?'Stock unavailable. Open the connected development shop.':!colour?'Select a colour to check availability.':available<=0?'Out of stock — this colourway is currently unavailable.':'In stock';
+  stockNote.style.cssText='margin:0;color:var(--red);font-weight:700';
+}
 try {
   const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
   if (Array.isArray(stored)) cart = stored.filter(item => colours.includes(item?.colour) && Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 10);
@@ -27,14 +39,17 @@ document.querySelector('.thumbnails').addEventListener('click',event=>{
 });
 form.elements.colour.addEventListener('change',()=>{
   const colour = form.elements.colour.value;
-  showPhoto(colourPhotos[colour] ?? 0, colour);
+  showPhoto(colourPhotos[colour] ?? 0, colour);stockState();
 });
 form.addEventListener('submit',event=>{
   event.preventDefault();
   const colour = form.elements.colour.value;
   const quantity = Number(form.elements.quantity.value);
   if (!colours.includes(colour) || !Number.isInteger(quantity) || quantity<1 || quantity>10) return;
+  const variant=stockProduct?.variants?.find(v=>v.colour===colour);
+  const available=variant?.available ?? variant?.stock ?? 0;
   const existing = cart.find(item=>item.colour===colour);
+  if(quantity+(existing?.quantity||0)>available){document.querySelector('#purchase-status').textContent='This quantity is not available for the selected colour.';stockState();return;}
   const status = document.querySelector('#purchase-status');
   if (existing && existing.quantity+quantity>10) {
     status.textContent = 'Maximum 10 of each colour in the demo cart.';
@@ -54,6 +69,17 @@ async function loadSavedGallery() {
     if(!response.ok || !(response.headers.get('content-type') || '').includes('application/json'))return;
     const data=await response.json();
     const product=data.products.find(item=>item.id==='sample-3-0');
+    stockProduct=product || null;
+    if(product){
+      for(const option of form.elements.colour.options){
+        if(!option.value)continue;
+        const variant=product.variants?.find(v=>v.colour===option.value);
+        const available=variant?.available ?? variant?.stock ?? 0;
+        option.textContent=option.value+(available<=0?' — Out of stock':'');
+      }
+      document.querySelector('.cap-price').textContent=money(product.price)+' USD';
+    }
+    stockState();
     if(!product?.images?.length)return;
     const colourUrls=Object.fromEntries(Object.entries(colourPhotos).map(([colour,index])=>[colour,photos[index]]));
     photos.splice(0,photos.length,...product.images);
@@ -73,4 +99,5 @@ async function loadSavedGallery() {
     // Static GitHub Pages keeps the existing gallery when the development API is unavailable.
   }
 }
+stockState();
 loadSavedGallery();

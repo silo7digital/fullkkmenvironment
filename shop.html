@@ -49,7 +49,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <form id="filters" role="search" aria-label="Filter products">
 <div class="filters">
 <label>Search<input type="search" name="search" placeholder="Search products"></label>
-<label>Collection<select name="collection"><option value="">All</option><option>Black Sheep Club</option><option>ABIDE</option><option>YHWH</option><option>Think About That</option></select></label><label>Format<select name="format"><option value="">All</option><option>Physical</option><option>Book</option><option>Journal</option><option>PDF</option><option>Audiobook</option><option>Music download</option></select></label><label>Size<select name="size"><option value="">All</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>One size</option></select></label><label>Colour<select name="colour"><option value="">All</option><option>Black</option><option>Red</option></select></label><label>Availability<select name="availability"><option value="">All</option><option>Preview</option><option>Coming soon</option></select></label><label>Sample price<select name="price"><option value="">All</option><option>Under $20</option><option>$20–$39</option><option>$40 and above</option></select></label><label>Sort<select name="sort"><option value="">Featured</option><option>Name A–Z</option><option>Price low to high</option><option>Price high to low</option></select></label>
+<label>Collection<select name="collection"><option value="">All</option><option>Black Sheep Club</option><option>ABIDE</option><option>YHWH</option><option>Think About That</option></select></label><label>Format<select name="format"><option value="">All</option><option>Physical</option><option>Book</option><option>Journal</option><option>PDF</option><option>Audiobook</option><option>Music download</option></select></label><label>Size<select name="size"><option value="">All</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>One size</option></select></label><label>Colour<select name="colour"><option value="">All</option><option>Black</option><option>Red</option></select></label><label>Availability<select name="availability"><option value="">All</option><option>In stock</option><option>Out of stock</option><option>Preview</option><option>Coming soon</option></select></label><label>Sample price<select name="price"><option value="">All</option><option>Under $20</option><option>$20–$39</option><option>$40 and above</option></select></label><label>Sort<select name="sort"><option value="">Featured</option><option>Name A–Z</option><option>Price low to high</option><option>Price high to low</option></select></label>
 </div>
 </form>
 <div class="results-head"><div><h2 id="category-title">All products</h2><p class="shop-note" role="status" id="count"></p></div><button class="reset" id="reset" type="button">Clear filters</button></div>
@@ -102,6 +102,11 @@ function render() {
     card.querySelector('.meta').textContent=product.category;
     card.querySelector('h3').textContent=product.name;
     card.querySelector('.price').textContent=money(product.price);
+    if(liveCatalogue){
+      const stock=document.createElement('p');stock.className='stock-status';stock.style.cssText='color:var(--red);font-weight:700';
+      stock.textContent=product.available>0?'In stock':'Out of stock';
+      card.querySelector('.price').after(stock);
+    }
     card.querySelector('.shop-note').textContent=product.url ? 'Product demo · '+product.format : 'Sample price · '+product.format+' · '+product.availability;
     card.querySelector('button').addEventListener('click',()=>{
       if (product.url) { location.href=product.url; return; }
@@ -138,7 +143,10 @@ render();
     if(!(response.headers.get('content-type')||'').includes('application/json'))return;
     const data=await response.json();
     if(!Array.isArray(data.products))throw new Error('Catalogue unavailable.');
-    products=data.products;liveCatalogue=true;
+    products=data.products.map(product=>{
+      const available=product.variants?.length?product.variants.reduce((total,v)=>total+(v.available ?? v.stock ?? 0),0):(product.available ?? product.stock ?? 0);
+      return {...product,available,availability:available>0?'In stock':'Out of stock'};
+    });liveCatalogue=true;
     const taxonomyResponse=await fetch('api/taxonomy',{cache:'no-store'});
     if(!taxonomyResponse.ok)throw new Error('Product formats unavailable. Please try again.');
     const taxonomyData=await taxonomyResponse.json();

@@ -276,7 +276,14 @@ def handler_for(catalogue):
             if path == "/api/taxonomy":
                 return self.reply(200, {"taxonomy": catalogue.taxonomy()})
             if path == "/api/products":
-                return self.reply(200, {"products": catalogue.products()})
+                with catalogue.connect() as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    stock={(row["product_id"],row["sku"]):row["available"] for row in inventory.listing(db)}
+                    public=[product for product in inventory.products(db).values() if product.get("status")=="published"]
+                    for product in public:
+                        for key,option in inventory.slots(product):
+                            option["available"]=stock.get((product["id"],key),0)
+                return self.reply(200, {"products": public})
             if path == "/api/admin/session":
                 if not self.authorised():
                     return

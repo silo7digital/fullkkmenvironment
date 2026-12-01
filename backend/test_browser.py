@@ -51,6 +51,9 @@ def run():
                 assert cap.locator('#main-photo').get_attribute('src')==expected[0]
                 cap.locator('#purchase select[name="colour"]').select_option('Black')
                 assert cap.locator('#main-photo').get_attribute('src')==assigned[1]
+                cap.locator('#purchase select[name="colour"]').select_option('White')
+                assert cap.get_by_role('button',name='Out of stock',exact=True).is_disabled()
+                assert 'Out of stock' in cap.locator('#purchase select[name="colour"]').inner_text()
                 cap.close()
                 # Fixture stock exists only in the disposable Actions database.
                 page.locator('#variants [data-field="stock"]').nth(1).fill('3')
