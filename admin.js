@@ -19,15 +19,35 @@ async function api(path, method='GET', body) {
 }
 function showLogin() { $('#login').hidden=false; $('#dashboard').hidden=true; $('#logout').hidden=true; }
 function list() {
+  const openGroups = new Set([...$('#list').querySelectorAll('details[open]')].map(group=>group.dataset.category));
   $('#list').replaceChildren();
-  const query = $('#search').value.toLowerCase();
-  products.filter(p=>p.name.toLowerCase().includes(query)).forEach(p=>{
-    const button=document.createElement('button');
-    button.type='button'; button.textContent=p.name+' · '+p.status;
-    button.setAttribute('aria-pressed',String(selected?.id===p.id));
-    button.addEventListener('click',()=>{if(canLeave()) edit(p)});
-    $('#list').append(button);
+  const query = $('#search').value.trim().toLowerCase();
+  const matching = products.filter(product=>product.name.toLowerCase().includes(query));
+  const groups = categories.map(category=>({
+    category,
+    products:matching.filter(product=>(product.categories || [product.category]).includes(category))
+  }));
+  const unassigned = matching.filter(product=>!(product.categories || [product.category]).some(category=>categories.includes(category)));
+  if(unassigned.length) groups.push({category:'Uncategorised',products:unassigned});
+  groups.filter(group=>group.products.length).forEach(group=>{
+    const section=document.createElement('details');
+    section.className='product-category';section.dataset.category=group.category;
+    section.open=!!query || openGroups.has(group.category) || group.products.some(product=>selected?.id===product.id);
+    const heading=document.createElement('summary');heading.textContent=group.category;
+    const items=document.createElement('div');items.className='category-products';
+    group.products.forEach(product=>{
+      const button=document.createElement('button');
+      button.type='button';button.textContent=product.name+' · '+product.status;
+      button.setAttribute('aria-pressed',String(selected?.id===product.id));
+      button.addEventListener('click',()=>{if(canLeave())edit(product)});
+      items.append(button);
+    });
+    section.append(heading,items);$('#list').append(section);
   });
+  if(!matching.length){
+    const empty=document.createElement('p');empty.className='note';empty.textContent='No products found.';
+    $('#list').append(empty);
+  }
 }
 function canLeave() { return !dirty || confirm('Discard the unsaved changes to this product?'); }
 function drawPhotos() {

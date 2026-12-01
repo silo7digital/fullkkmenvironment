@@ -47,7 +47,13 @@ def run():
                 shop.get_by_role("dialog").wait_for()
                 assert "Mock journal loaded using our custom admin." in shop.locator("#detail-description").inner_text()
                 page.reload()
-                page.get_by_role("button",name="Browser test journal · published").click()
+                page.locator('#dashboard').wait_for(state="visible")
+                page.locator('#search').fill('Browser test journal')
+                groups=page.locator('#list details')
+                assert groups.count()==2
+                assert page.locator('#list summary').all_text_contents()==['Limited Editions','Books']
+                page.locator('details[data-category="Books"]').get_by_role("button",name="Browser test journal · published").click()
+                assert page.locator('details[data-category="Books"]').get_attribute('open') is not None
                 assert page.get_by_label("Product name",exact=True).input_value()=="Browser test journal"
                 page.get_by_role("button",name="Sign out").click()
                 page.locator("#login").wait_for(state="visible")
