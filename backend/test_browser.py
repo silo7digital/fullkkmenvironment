@@ -15,7 +15,8 @@ def run():
         try:
             with sync_playwright() as p:
                 browser=p.chromium.launch()
-                page=browser.new_page()
+                context=browser.new_context()
+                page=context.new_page()
                 page.goto(origin+"/admin")
                 page.get_by_label("Admin password").fill("browser-test-password")
                 page.get_by_role("button",name="Sign in →").click()
@@ -34,7 +35,7 @@ def run():
                 page.get_by_text("Images uploaded. Save the product to apply them.",exact=True).wait_for()
                 page.get_by_role("button",name="Save product →").click()
                 page.get_by_text("Draft saved. It is hidden from the development shop.",exact=True).wait_for()
-                shop=browser.new_page()
+                shop=context.new_page()
                 shop.goto(origin+"/shop.html?category=Limited%20Editions")
                 shop.get_by_text("No products match these filters. Clear filters to see the catalogue.",exact=True).wait_for()
                 assert shop.get_by_role("heading",name="Browser test journal",exact=True).count()==0
@@ -76,7 +77,7 @@ def run():
                 page.locator('#taxonomy-message').get_by_text('Removed Test category.',exact=True).wait_for()
 
 
-                stock_page=page.context.new_page()
+                stock_page=context.new_page()
                 stock_page.goto(origin+'/inventory.html')
                 stock_page.locator('#app').wait_for(state='visible')
                 stock_page.locator('#order-form').locator('..').locator('summary').click()
