@@ -47,3 +47,30 @@ form.addEventListener('submit',event=>{
   status.textContent = saved ? 'Added to your demo cart.' : 'Added for this visit. Browser storage is unavailable.';
 });
 renderCart();
+
+async function loadSavedGallery() {
+  try {
+    const response=await fetch('/api/products',{credentials:'same-origin'});
+    if(!response.ok || !(response.headers.get('content-type') || '').includes('application/json'))return;
+    const data=await response.json();
+    const product=data.products.find(item=>item.id==='sample-3-0');
+    if(!product?.images?.length)return;
+    const colourUrls=Object.fromEntries(Object.entries(colourPhotos).map(([colour,index])=>[colour,photos[index]]));
+    photos.splice(0,photos.length,...product.images);
+    (product.variants || []).forEach(variant=>{if(variant.image)colourUrls[variant.colour]=variant.image;});
+    Object.keys(colourPhotos).forEach(colour=>{colourPhotos[colour]=Math.max(0,photos.indexOf(colourUrls[colour]));});
+    const gallery=document.querySelector('.thumbnails');gallery.replaceChildren();
+    photos.forEach((url,index)=>{
+      const button=document.createElement('button');button.type='button';button.dataset.image=index;
+      button.setAttribute('aria-label','View product photo '+(index+1));
+      const image=document.createElement('img');image.src=url;image.alt='';image.loading='lazy';image.width=150;image.height=150;
+      button.append(image);gallery.append(button);
+    });
+    const colour=form.elements.colour.value;
+    showPhoto(colour ? colourPhotos[colour] ?? 0 : 0,colour);
+    gallery.dataset.savedOrder='true';
+  } catch {
+    // Static GitHub Pages keeps the existing gallery when the development API is unavailable.
+  }
+}
+loadSavedGallery();

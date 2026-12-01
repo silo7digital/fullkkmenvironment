@@ -44,6 +44,14 @@ def run():
                 page.get_by_role('button',name='YHWH · Signature Cap · published',exact=True).click()
                 assert page.locator('#photos img').evaluate_all('(items)=>items.map(item=>item.getAttribute("src"))')==expected
                 assert page.locator('#variants select').evaluate_all('(items)=>items.map(item=>item.value)')==assigned
+                cap=context.new_page()
+                cap.goto(origin+'/yhwh-cap.html')
+                cap.locator('.thumbnails[data-saved-order="true"]').wait_for()
+                assert cap.locator('.thumbnails img').evaluate_all('(items)=>items.map(item=>item.getAttribute("src"))')==expected
+                assert cap.locator('#main-photo').get_attribute('src')==expected[0]
+                cap.get_by_label('Colour',exact=True).select_option('Black')
+                assert cap.locator('#main-photo').get_attribute('src')==assigned[1]
+                cap.close()
                 page.locator('#variants select').first.select_option(original[1])
                 assert page.locator('#variants .variant-preview').first.get_attribute('src')==original[1]
                 page.once('dialog',lambda dialog:dialog.accept())
