@@ -11,7 +11,11 @@ import time
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urlsplit, parse_qs
+if __package__:
+    from . import inventory
+else:
+    import inventory
 
 ROOT = Path(__file__).resolve().parent.parent
 CATEGORIES = ["New Releases", "Limited Editions", "Sale", "Apparel", "Headwear", "Books", "Accessories", "Music + Audiobooks", "Bundles"]
@@ -131,6 +135,7 @@ class Catalogue:
         with self.connect() as db:
             db.execute("CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT)")
+            inventory.init(db)
             if not db.execute("SELECT 1 FROM metadata WHERE key='seeded'").fetchone():
                 for product in json.loads((ROOT / "backend/seed.json").read_text()):
                     db.execute("INSERT INTO products VALUES (?, ?)", (product["id"], json.dumps(product)))
@@ -250,6 +255,24 @@ def handler_for(catalogue):
 
         def do_GET(self):
             path = urlsplit(self.path).path
+            if path in ["/api/admin/inventory", "/api/admin/orders", "/api/admin/reports", "/api/admin/reports.csv"]:
+                if not self.authorised():
+                    return
+                query = parse_qs(urlsplit(self.path).query)
+                try:
+                    with catalogue.connect() as db:
+                        db.execute("BEGIN IMMEDIATE")
+                        if path.endswith("/inventory"):
+                            result = {"inventory": inventory.listing(db)}
+                        elif path.endswith("/orders"):
+                            result = {"orders": inventory.order_list(db)}
+                        else:
+                            result = inventory.report(db, query.get("from", [""])[0], query.get("to", [""])[0])
+                    if path.endswith(".csv"):
+                        return self.reply(200, raw=inventory.csv_report(result), mime="text/csv; charset=utf-8", headers={"Content-Disposition": 'attachment; filename="kkm-test-report.csv"'})
+                    return self.reply(200, result)
+                except inventory.InventoryError as error:
+                    return self.reply(400, {"error": str(error)})
             if path == "/api/taxonomy":
                 return self.reply(200, {"taxonomy": catalogue.taxonomy()})
             if path == "/api/products":
@@ -314,6 +337,10 @@ def handler_for(catalogue):
                     return self.reply(200, {"csrf": csrf, "categories": CATEGORIES, "taxonomy": catalogue.taxonomy()}, {"Set-Cookie": f"kkm_admin={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800{secure}"})
                 if not self.authorised(True):
                     return
+                if path in ["/api/admin/test-orders", "/api/admin/order-status", "/api/admin/returns", "/api/admin/stock-count"] and self.command == "POST":
+                    actions = {"/api/admin/test-orders":"orders", "/api/admin/order-status":"status", "/api/admin/returns":"returns", "/api/admin/stock-count":"adjust"}
+                    reference = inventory.mutate(catalogue, actions[path], self.body())
+                    return self.reply(200, {"reference": reference, "test_only": True})
                 if path == "/api/admin/taxonomy" and self.command == "POST":
                     return self.reply(200, {"taxonomy": catalogue.change_taxonomy(self.body())})
                 if path == "/api/admin/logout" and self.command == "POST":
@@ -344,6 +371,7 @@ def handler_for(catalogue):
                     product_id = secrets.token_hex(12)
                     product = validate(self.body(), product_id, catalogue.taxonomy())
                     with catalogue.connect() as db:
+                        inventory.stock_edit(db, {"id":product_id,"stock":0}, product)
                         db.execute("INSERT INTO products VALUES (?,?)", (product_id, json.dumps(product)))
                     return self.reply(201, {"product": product})
                 match = re.fullmatch(r"/api/admin/products/([a-zA-Z0-9_-]+)", path)
@@ -351,17 +379,19 @@ def handler_for(catalogue):
                     product_id = match[1]
                     product = validate(self.body(), product_id, catalogue.taxonomy())
                     with catalogue.connect() as db:
+                        db.execute("BEGIN IMMEDIATE")
                         old = db.execute("SELECT data FROM products WHERE id=?", (product_id,)).fetchone()
                         if not old:
                             return self.reply(404, {"error": "Product not found."})
                         previous = json.loads(old[0])
+                        inventory.stock_edit(db, previous, product)
                         # Retain the approved existing cap demo link, never accept arbitrary URLs.
                         if previous.get("url") == "yhwh-cap.html":
                             product["url"] = "yhwh-cap.html"
                         db.execute("UPDATE products SET data=? WHERE id=?", (json.dumps(product), product_id))
                     return self.reply(200, {"product": product})
                 return self.reply(404, {"error": "Not found."})
-            except Invalid as error:
+            except (Invalid, inventory.InventoryError) as error:
                 return self.reply(400, {"error": str(error)})
             except (ValueError, TypeError, OverflowError):
                 return self.reply(400, {"error": "Invalid request. Check the product fields and image format."})
