@@ -199,7 +199,7 @@
     "name": "YHWH · Signature Cap",
     "category": "Headwear",
     "collection": "YHWH",
-    "format": "Physical",
+    "format": "Headwear",
     "price": 50,
     "size": [
       "One size"
@@ -221,10 +221,59 @@
       "Headwear"
     ],
     "images": [
-      "https://static.wixstatic.com/media/e1df27_9e9ad9cf36284075a9ff1a1d1e34f8e5~mv2.png"
+      "https://static.wixstatic.com/media/e1df27_9e9ad9cf36284075a9ff1a1d1e34f8e5~mv2.png",
+      "https://static.wixstatic.com/media/e1df27_0e0e24afccae4dbcb5d9ef6d9f709263~mv2.png",
+      "https://static.wixstatic.com/media/e1df27_83872324517c43ddae7af1d6614abba2~mv2.png",
+      "https://static.wixstatic.com/media/e1df27_cc8b0716bbcf424998f1bccc98363cd7~mv2.png",
+      "https://static.wixstatic.com/media/e1df27_e523935f31e0408a8c27bf30c0ff5c39~mv2.png",
+      "https://static.wixstatic.com/media/e1df27_9b139665867946039237482316230a78~mv2.png",
+      "https://static.wixstatic.com/media/e1df27_5c4b25c96dae40a3b05fa7f705c8e9b0~mv2.png",
+      "https://static.wixstatic.com/media/e1df27_a88e3e467e38459eb4540175806e69c8~mv2.png",
+      "https://static.wixstatic.com/media/e1df27_45b5e1790ff14f489a2039ca239da464~mv2.png",
+      "https://static.wixstatic.com/media/e1df27_129d6b6e256a4a1997fc1caa6242fcba~mv2.png",
+      "https://static.wixstatic.com/media/e1df27_a8c7702e425c492eac8c73e6decc6216~mv2.png",
+      "https://static.wixstatic.com/media/e1df27_f69879343cac47cba1786fa6972b3055~mv2.png"
     ],
-    "variants": [],
-    "stock": 0
+    "variants": [
+      {
+        "colour": "White",
+        "size": "One size",
+        "stock": 0,
+        "image": "https://static.wixstatic.com/media/e1df27_9e9ad9cf36284075a9ff1a1d1e34f8e5~mv2.png"
+      },
+      {
+        "colour": "Black",
+        "size": "One size",
+        "stock": 0,
+        "image": "https://static.wixstatic.com/media/e1df27_5c4b25c96dae40a3b05fa7f705c8e9b0~mv2.png"
+      },
+      {
+        "colour": "Pink",
+        "size": "One size",
+        "stock": 0,
+        "image": "https://static.wixstatic.com/media/e1df27_e523935f31e0408a8c27bf30c0ff5c39~mv2.png"
+      },
+      {
+        "colour": "Red",
+        "size": "One size",
+        "stock": 0,
+        "image": "https://static.wixstatic.com/media/e1df27_83872324517c43ddae7af1d6614abba2~mv2.png"
+      },
+      {
+        "colour": "Baby Blue",
+        "size": "One size",
+        "stock": 0,
+        "image": "https://static.wixstatic.com/media/e1df27_a8c7702e425c492eac8c73e6decc6216~mv2.png"
+      },
+      {
+        "colour": "Black with Red YHWH",
+        "size": "One size",
+        "stock": 0,
+        "image": "https://static.wixstatic.com/media/e1df27_45b5e1790ff14f489a2039ca239da464~mv2.png"
+      }
+    ],
+    "stock": 0,
+    "subcategory": "Cap"
   },
   {
     "id": "sample-3-1",

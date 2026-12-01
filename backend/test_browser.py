@@ -21,6 +21,14 @@ def run():
                 page.get_by_label("Admin password").fill("browser-test-password")
                 page.get_by_role("button",name="Sign in →").click()
                 page.locator("#dashboard").wait_for(state="visible")
+                page.locator('#list details[data-category="Headwear"] summary').click()
+                page.get_by_role('button',name='YHWH · Signature Cap · published',exact=True).click()
+                assert page.locator('#photos img').count()==12
+                assert page.locator('#variants .variant').count()==6
+                colours=page.locator('#variants [data-field="colour"]').evaluate_all('(inputs)=>inputs.map(input=>input.value)')
+                assert colours==['White','Black','Pink','Red','Baby Blue','Black with Red YHWH']
+                assert all(page.locator('#variants select').nth(i).input_value() for i in range(6))
+                page.get_by_role('button',name='New product +',exact=True).click()
                 page.get_by_label("Product name",exact=True).fill("Browser test journal")
                 page.get_by_label("Description",exact=True).fill("Mock journal loaded using our custom admin.")
                 page.get_by_label("Price (USD)").fill("19.50")
