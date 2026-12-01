@@ -24,6 +24,10 @@ class BackendTest(unittest.TestCase):
         self.temp.cleanup()
 
     def request(self, method, path, body=None, authorised=True):
+        if method == "PUT" and path.startswith("/api/admin/products/") and isinstance(body, dict) and "revision" not in body:
+            current = self.request("GET", "/api/admin/products")[1].get("products", [])
+            match = next((product for product in current if product["id"] == path.rsplit("/", 1)[1]), {})
+            body = {**body, "revision": match.get("revision", 0)}
         connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port)
         headers = {"Content-Type": "application/json"}
         if authorised:
