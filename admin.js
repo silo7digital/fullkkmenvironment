@@ -202,9 +202,13 @@ function edit(product=null) {
   $('#variants').replaceChildren();drawPhotos();(product?.variants||[]).forEach(addVariant);
   $('#cap-note').hidden=product?.url!=='yhwh-cap.html';
   dirty=false;list();
+  if(window.staffRole==='viewer')form.querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=true);
 }
 async function start(data) {
+  window.staffRole=data.role;
   csrf=data.csrf;categories=data.categories;
+  $('#users-link').hidden=data.role!=='administrator';
+  $('#new').disabled=data.role==='viewer';
   if(!data.taxonomy)throw new Error('The backend update needs a server restart.');
   taxonomy=data.taxonomy;fillManager();
   products=(await api('products')).products;
@@ -213,7 +217,7 @@ async function start(data) {
 }
 $('#login').addEventListener('submit',async event=>{
   event.preventDefault();const button=event.submitter;button.disabled=true;
-  try{await start(await api('login','POST',{password:$('#login').elements.password.value}));$('#login').reset();}
+  try{await start(await api('login','POST',{password:$('#login').elements.password.value,email:$('#login').elements.email.value}));$('#login').reset();}
   catch(error){message(error.message);}finally{button.disabled=false;}
 });
 $('#logout').addEventListener('click',async()=>{

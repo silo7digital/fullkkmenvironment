@@ -13,9 +13,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit, parse_qs
 if __package__:
-    from . import inventory
+    from . import inventory, accounts
 else:
-    import inventory
+    import inventory, accounts
 
 ROOT = Path(__file__).resolve().parent.parent
 CATEGORIES = ["New Releases", "Limited Editions", "Sale", "Apparel", "Headwear", "Books", "Accessories", "Music + Audiobooks", "Bundles"]
@@ -136,6 +136,7 @@ class Catalogue:
             db.execute("CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT)")
             inventory.init(db)
+            accounts.init(db)
             if not db.execute("SELECT 1 FROM metadata WHERE key='seeded'").fetchone():
                 for product in json.loads((ROOT / "backend/seed.json").read_text()):
                     db.execute("INSERT INTO products VALUES (?, ?)", (product["id"], json.dumps(product)))
@@ -210,6 +211,11 @@ def handler_for(catalogue):
             pass  # Never put request bodies, passwords or cookies into logs.
 
         def reply(self, status, data=None, headers=None, raw=None, mime="application/json"):
+            if status in [200,201] and self.command in ["POST","PUT"] and self.path.startswith("/api/admin/") and self.path not in ["/api/admin/login","/api/admin/logout"]:
+                session=self.session()
+                if session:
+                    with catalogue.connect() as db:
+                        db.execute("INSERT INTO staff_audit(created,user_id,action) VALUES (?,?,?)",(int(time.time()),session[1].get("user_id") or "bootstrap",self.command+" "+urlsplit(self.path).path))
             body = raw if raw is not None else json.dumps(data).encode()
             self.send_response(status)
             self.send_header("Content-Type", mime)
@@ -238,6 +244,9 @@ def handler_for(catalogue):
             except (KeyError, Exception):
                 return None
             session = catalogue.sessions.get(token)
+            if session and session.get("user_id"):
+                with catalogue.connect() as db: user=accounts.actor(db,session["user_id"])
+                if not user or not user[4] or user[7]!=session.get("version"): session=None
             if not session or session["expires"] < time.time():
                 catalogue.sessions.pop(token, None)
                 return None
@@ -251,10 +260,23 @@ def handler_for(catalogue):
             if write and not hmac.compare_digest(self.headers.get("X-CSRF-Token", ""), session[1]["csrf"]):
                 self.reply(403, {"error": "Session check failed. Sign in again."})
                 return False
+            if write and session[1].get("role")=="viewer" and urlsplit(self.path).path!="/api/admin/logout":
+                self.reply(403, {"error":"Your account has read-only access."})
+                return False
+            return True
+
+        def administrator(self):
+            session=self.session()
+            if not session or session[1].get("role","administrator")!="administrator":
+                self.reply(403, {"error":"Administrator access is required."})
+                return False
             return True
 
         def do_GET(self):
             path = urlsplit(self.path).path
+            if path == "/api/admin/users":
+                if not self.authorised() or not self.administrator(): return
+                return self.reply(200, accounts.listing(catalogue))
             if path in ["/api/admin/inventory", "/api/admin/orders", "/api/admin/reports", "/api/admin/reports.csv"]:
                 if not self.authorised():
                     return
@@ -287,7 +309,7 @@ def handler_for(catalogue):
             if path == "/api/admin/session":
                 if not self.authorised():
                     return
-                return self.reply(200, {"csrf": self.session()[1]["csrf"], "categories": CATEGORIES, "taxonomy": catalogue.taxonomy()})
+                return self.reply(200, {"csrf": self.session()[1]["csrf"], "categories": CATEGORIES, "taxonomy": catalogue.taxonomy(), "role":self.session()[1].get("role","administrator")})
             if path == "/api/admin/products":
                 if not self.authorised():
                     return
@@ -322,6 +344,17 @@ def handler_for(catalogue):
         def mutate(self):
             path = urlsplit(self.path).path
             try:
+                if path in ["/api/account/accept","/api/account/forgot"] and self.command=="POST":
+                    ip="account:"+self.client_address[0]
+                    recent=[t for t in catalogue.attempts.get(ip,[]) if t>time.time()-300]
+                    catalogue.attempts[ip]=recent
+                    if len(recent)>=10: return self.reply(429,{"error":"Too many attempts. Wait five minutes."})
+                    recent.append(time.time())
+                    if path.endswith("/accept"):
+                        accounts.accept(catalogue,self.body())
+                        return self.reply(200,{"ok":True})
+                    accounts.forgot(catalogue,self.body())
+                    return self.reply(200,{"message":"If an active account exists, a reset link has been added to the administrator test outbox. Ask your administrator for it."})
                 if path == "/api/test-checkout" and self.command == "POST":
                     # JSON plus a custom header prevents cross-site form submissions.
                     origin=self.headers.get("Origin")
@@ -338,18 +371,30 @@ def handler_for(catalogue):
                     if len(recent) >= 10:
                         return self.reply(429, {"error": "Too many attempts. Wait five minutes."})
                     candidate = text(data.get("password", ""), 1024)
-                    attempt_hash = hashlib.scrypt(candidate.encode(), salt=catalogue.salt, n=16384, r=8, p=1)
-                    if not hmac.compare_digest(attempt_hash, catalogue.password_hash):
+                    user=None
+                    if data.get("email"):
+                        try: user=accounts.authenticate(catalogue,data["email"],candidate)
+                        except accounts.AccountError: pass
+                        valid=user is not None
+                    else:
+                        with catalogue.connect() as db: allowed=accounts.bootstrap(db)
+                        attempt_hash = hashlib.scrypt(candidate.encode(), salt=catalogue.salt, n=16384, r=8, p=1)
+                        valid=allowed and hmac.compare_digest(attempt_hash,catalogue.password_hash)
+                    if not valid:
                         recent.append(time.time())
-                        return self.reply(401, {"error": "Incorrect password."})
+                        return self.reply(401, {"error":"Email or password is incorrect. For the initial owner login, leave email blank."})
                     token = secrets.token_urlsafe(32)
                     csrf = secrets.token_urlsafe(32)
                     catalogue.sessions = {k:v for k,v in catalogue.sessions.items() if v["expires"] > time.time()}
-                    catalogue.sessions[token] = {"csrf": csrf, "expires": time.time() + 8 * 3600}
+                    catalogue.sessions[token] = {"csrf": csrf, "expires": time.time() + 8 * 3600, "role":user[3] if user else "administrator","user_id":user[0] if user else None,"version":user[7] if user else 0}
                     secure = "; Secure" if os.environ.get("KKM_SECURE_COOKIE") == "1" else ""
-                    return self.reply(200, {"csrf": csrf, "categories": CATEGORIES, "taxonomy": catalogue.taxonomy()}, {"Set-Cookie": f"kkm_admin={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800{secure}"})
+                    return self.reply(200, {"csrf": csrf, "categories": CATEGORIES, "taxonomy": catalogue.taxonomy(), "role":user[3] if user else "administrator"}, {"Set-Cookie": f"kkm_admin={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800{secure}"})
                 if not self.authorised(True):
                     return
+                if path == "/api/admin/users" and self.command=="POST":
+                    if not self.administrator(): return
+                    accounts.manage(catalogue,self.body(),self.session()[1].get("user_id") or "bootstrap")
+                    return self.reply(200,accounts.listing(catalogue))
                 if path in ["/api/admin/test-orders", "/api/admin/order-status", "/api/admin/returns", "/api/admin/stock-count"] and self.command == "POST":
                     actions = {"/api/admin/test-orders":"orders", "/api/admin/order-status":"status", "/api/admin/returns":"returns", "/api/admin/stock-count":"adjust"}
                     reference = inventory.mutate(catalogue, actions[path], self.body())
@@ -407,7 +452,7 @@ def handler_for(catalogue):
                         db.execute("UPDATE products SET data=? WHERE id=?", (json.dumps(product), product_id))
                     return self.reply(200, {"product": product})
                 return self.reply(404, {"error": "Not found."})
-            except (Invalid, inventory.InventoryError) as error:
+            except (Invalid, inventory.InventoryError, accounts.AccountError) as error:
                 return self.reply(400, {"error": str(error)})
             except (ValueError, TypeError, OverflowError):
                 return self.reply(400, {"error": "Invalid request. Check the product fields and image format."})

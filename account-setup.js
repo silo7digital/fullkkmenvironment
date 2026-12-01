@@ -1,0 +1,8 @@
+const setup=document.querySelector('#setup'),forgot=document.querySelector('#forgot'),message=document.querySelector('#message');
+const token=location.hash.slice(1);
+history.replaceState(null,'',location.pathname+location.search);
+if(new URLSearchParams(location.search).has('forgot')){setup.hidden=true;forgot.hidden=false;document.querySelector('#title').textContent='Reset your password';}
+else if(!token){setup.hidden=true;message.textContent='This setup link is missing or invalid. Ask your administrator for a new invitation.';}
+async function send(path,body){const r=await fetch('/api/account/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw Error(data.error||'Unable to complete request.');return data;}
+setup.addEventListener('submit',async event=>{event.preventDefault();if(setup.elements.password.value!==setup.elements.confirm.value){message.textContent='Passwords do not match.';return;}const b=setup.querySelector('button');b.disabled=true;try{await send('accept',{token,password:setup.elements.password.value});setup.reset();setup.hidden=true;message.textContent='Password saved. You can now sign in with your email and password.';}catch(e){message.textContent=e.message;}finally{b.disabled=false;}});
+forgot.addEventListener('submit',async event=>{event.preventDefault();const b=forgot.querySelector('button');b.disabled=true;try{message.textContent=(await send('forgot',{email:forgot.elements.email.value})).message;forgot.reset();}catch(e){message.textContent=e.message;}finally{b.disabled=false;}});

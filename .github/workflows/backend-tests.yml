@@ -16,10 +16,12 @@ jobs:
         with:
           python-version: '3.12'
       - name: Test custom API, authentication and persistence
-        run: python -m unittest backend.test_server backend.test_inventory backend.test_cap_migration backend.test_checkout -v
+        run: python -m unittest backend.test_server backend.test_inventory backend.test_cap_migration backend.test_checkout backend.test_accounts -v
       - name: Install browser test tools
         run: |
           pip install playwright
           playwright install --with-deps chromium
       - name: Test complete product editor journey
-        run: python -m backend.test_browser
+        run: |
+          python -m backend.test_browser
+          python -m backend.test_account_browser
