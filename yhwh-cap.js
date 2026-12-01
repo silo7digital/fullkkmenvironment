@@ -1,4 +1,4 @@
-const photos = ["https://static.wixstatic.com/media/e1df27_9e9ad9cf36284075a9ff1a1d1e34f8e5~mv2.png","https://static.wixstatic.com/media/e1df27_0e0e24afccae4dbcb5d9ef6d9f709263~mv2.png","https://static.wixstatic.com/media/e1df27_83872324517c43ddae7af1d6614abba2~mv2.png","https://static.wixstatic.com/media/e1df27_cc8b0716bbcf424998f1bccc98363cd7~mv2.png","https://static.wixstatic.com/media/e1df27_e523935f31e0408a8c27bf30c0ff5c39~mv2.png","https://static.wixstatic.com/media/e1df27_9b139665867946039237482316230a78~mv2.png","https://static.wixstatic.com/media/e1df27_5c4b25c96dae40a3b05fa7f705c8e9b0~mv2.png","https://static.wixstatic.com/media/e1df27_a88e3e467e38459eb4540175806e69c8~mv2.png"];
+const photos = ["https://static.wixstatic.com/media/e1df27_9e9ad9cf36284075a9ff1a1d1e34f8e5~mv2.png","https://static.wixstatic.com/media/e1df27_0e0e24afccae4dbcb5d9ef6d9f709263~mv2.png","https://static.wixstatic.com/media/e1df27_83872324517c43ddae7af1d6614abba2~mv2.png","https://static.wixstatic.com/media/e1df27_cc8b0716bbcf424998f1bccc98363cd7~mv2.png","https://static.wixstatic.com/media/e1df27_e523935f31e0408a8c27bf30c0ff5c39~mv2.png","https://static.wixstatic.com/media/e1df27_9b139665867946039237482316230a78~mv2.png","https://static.wixstatic.com/media/e1df27_5c4b25c96dae40a3b05fa7f705c8e9b0~mv2.png","https://static.wixstatic.com/media/e1df27_a88e3e467e38459eb4540175806e69c8~mv2.png","https://static.wixstatic.com/media/e1df27_45b5e1790ff14f489a2039ca239da464~mv2.png","https://static.wixstatic.com/media/e1df27_129d6b6e256a4a1997fc1caa6242fcba~mv2.png","https://static.wixstatic.com/media/e1df27_a8c7702e425c492eac8c73e6decc6216~mv2.png","https://static.wixstatic.com/media/e1df27_f69879343cac47cba1786fa6972b3055~mv2.png"];
 const colours = ['White','Black','Pink','Red','Baby Blue','Black with Red YHWH'];
 const storageKey = 'kkm:demo:cap-cart';
 const form = document.querySelector('#purchase');
@@ -38,14 +38,20 @@ function renderCart() {
   document.querySelector('#checkout').disabled = !cart.length;
   document.querySelector('#cart-link').textContent = 'Demo cart ('+cart.reduce((sum,item)=>sum+item.quantity,0)+')';
 }
-document.querySelector('.thumbnails').addEventListener('click',event=>{
-  const button = event.target.closest('[data-image]');
-  if (!button) return;
-  const index = Number(button.dataset.image);
+const colourPhotos = {White:0,Black:6,Pink:4,Red:2,'Baby Blue':10,'Black with Red YHWH':8};
+function showPhoto(index, colour) {
   const photo = document.querySelector('#main-photo');
   photo.src = photos[index];
-  photo.alt = 'YHWH Signature Cap, product photo '+(index+1);
-  document.querySelectorAll('[data-image]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  photo.alt = colour ? 'YHWH Signature Cap in '+colour : 'YHWH Signature Cap, product photo '+(index+1);
+  document.querySelectorAll('[data-image]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.image)===index)));
+}
+document.querySelector('.thumbnails').addEventListener('click',event=>{
+  const button = event.target.closest('[data-image]');
+  if (button) showPhoto(Number(button.dataset.image));
+});
+form.elements.colour.addEventListener('change',()=>{
+  const colour = form.elements.colour.value;
+  showPhoto(colourPhotos[colour] ?? 0, colour);
 });
 form.addEventListener('submit',event=>{
   event.preventDefault();
