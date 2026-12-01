@@ -1,10 +1,16 @@
 import concurrent.futures
 import json
-from backend.test_server import BackendTest
+import unittest
+from backend import test_server
 
-class InventoryTest(BackendTest):
+class InventoryTest(unittest.TestCase):
+    tearDown = test_server.BackendTest.tearDown
+    request = test_server.BackendTest.request
+    login = test_server.BackendTest.login
+    product = test_server.BackendTest.product
+
     def setUp(self):
-        super().setUp()
+        test_server.BackendTest.setUp(self)
         self.login()
         status,result,_=self.request("POST","/api/admin/products",self.product(name="Stock test cap",status="published",stock=10,variants=[{"colour":"Red","size":"One size","stock":10,"image":""}]))
         self.assertEqual(status,201)
