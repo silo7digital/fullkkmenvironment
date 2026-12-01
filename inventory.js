@@ -62,7 +62,7 @@ async function showReport(){
   $('#summary').replaceChildren();
   [['Gross sales',money(data.gross_cents)],['Refunds',money(data.refund_cents)],['Net sales',money(data.net_cents)],['Paid orders',data.paid_orders],['Units sold',data.units_sold],['Units returned',data.units_returned]].forEach(([label,value])=>{const p=element('p',label);p.append(element('strong',String(value)));$('#summary').append(p);});
   groupView('#sellers',data.best_sellers,(parent,rows)=>rows.forEach(row=>parent.append(element('p',row.name+' · '+row.units+' net units · '+money(row.net_cents)))),'No test sales in this category for this date range.');
-  groupView('#low-stock',data.low_stock,(parent,rows)=>rows.forEach(row=>parent.append(element('p',row.name+' · '+row.variant+' · '+row.available+' available','note'))),'No low-stock items in this category.');
+  groupView('#low-stock',data.low_stock,(parent,rows)=>rows.forEach(row=>parent.append(element('p',row.name+' · '+row.variant+' · '+row.available+' available','note stock-warning'))),'No low-stock items in this category.');
   $('#ledger').replaceChildren();
   data.ledger.forEach(row=>{const tr=element('tr');const product=inventory.find(p=>p.product_id===row.product_id&&p.sku===row.sku);[new Date(row.created*1000).toISOString().replace('T',' ').slice(0,19),product?product.name+' · '+product.variant:row.product_id,String(row.change),row.reason,row.order_id].forEach(value=>tr.append(element('td',value)));$('#ledger').append(tr);});
 }
