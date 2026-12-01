@@ -4,5 +4,5 @@ body button:not(:disabled):hover,body .btn:hover{background:var(--red);border-co
 body summary:hover,body .text-link:hover{color:var(--red)}
 input::file-selector-button{transition:background-color .2s,border-color .2s,color .2s}
 input::file-selector-button:hover{background:var(--red);border-color:var(--red);color:#fff}
-.product-admin main h1,.product-admin #editor-title{color:var(--red)}
+.product-admin main h1,.product-admin #editor-title{color:var(--white)}
 @media(prefers-reduced-motion:reduce){body button,body .btn,body summary,body .text-link,input::file-selector-button{transition:none}}
