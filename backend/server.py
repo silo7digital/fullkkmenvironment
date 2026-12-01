@@ -377,13 +377,16 @@ def handler_for(catalogue):
                 match = re.fullmatch(r"/api/admin/products/([a-zA-Z0-9_-]+)", path)
                 if match and self.command == "PUT":
                     product_id = match[1]
-                    product = validate(self.body(), product_id, catalogue.taxonomy())
+                    changes = self.body()
+                    product = validate(changes, product_id, catalogue.taxonomy())
                     with catalogue.connect() as db:
                         db.execute("BEGIN IMMEDIATE")
                         old = db.execute("SELECT data FROM products WHERE id=?", (product_id,)).fetchone()
                         if not old:
                             return self.reply(404, {"error": "Product not found."})
                         previous = json.loads(old[0])
+                        if changes.get("revision", 0) != previous.get("revision", 0):
+                            raise Invalid("This product changed since it was opened. Reopen it before saving.")
                         inventory.stock_edit(db, previous, product)
                         # Retain the approved existing cap demo link, never accept arbitrary URLs.
                         if previous.get("url") == "yhwh-cap.html":

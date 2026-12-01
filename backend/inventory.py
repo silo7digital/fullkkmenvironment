@@ -46,6 +46,7 @@ def products(db):
     return {row[0]:json.loads(row[1]) for row in db.execute("SELECT id,data FROM products")}
 
 def save_product(db,product):
+    product["revision"]=product.get("revision",0)+1
     if product.get("variants"):
         product["stock"]=sum(v["stock"] for v in product["variants"])
     db.execute("UPDATE products SET data=? WHERE id=?",(json.dumps(product),product["id"]))
@@ -53,6 +54,7 @@ def save_product(db,product):
 def stock_edit(db,previous,updated):
     """Record product-editor changes and protect outstanding reservations."""
     expire(db)
+    updated["revision"]=previous.get("revision",0)+1
     old=dict(slots(previous));new=dict(slots(updated))
     if len(new)!=len(slots(updated)):
         raise InventoryError("Each size and colour combination must be unique.")

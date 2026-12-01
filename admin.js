@@ -199,7 +199,7 @@ form.addEventListener('submit',async event=>{
   event.preventDefault();$('#save').disabled=true;
   const values=new FormData(form);
   const variants=[...document.querySelectorAll('.variant')].map(row=>Object.fromEntries([...row.querySelectorAll('[data-field]')].map(input=>[input.dataset.field,input.dataset.field==='stock'?Number(input.value):input.value])));
-  const product={name:values.get('name'),description:values.get('description'),price:Number(values.get('price')),stock:Number(values.get('stock')),format:values.get('format'),subcategory:values.get('subcategory'),collection:values.get('collection'),status:values.get('status'),categories:values.getAll('category'),images,variants,size:selected?.size||[],colour:selected?.colour||[]};
+  const product={revision:selected?.revision||0,name:values.get('name'),description:values.get('description'),price:Number(values.get('price')),stock:Number(values.get('stock')),format:values.get('format'),subcategory:values.get('subcategory'),collection:values.get('collection'),status:values.get('status'),categories:values.getAll('category'),images,variants,size:selected?.size||[],colour:selected?.colour||[]};
   if(!product.categories.length){message('Choose at least one category.');$('#save').disabled=false;return;}
   try{
     const result=await api(selected?'products/'+selected.id:'products',selected?'PUT':'POST',product);

@@ -76,3 +76,11 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(self.request("PUT","/api/admin/products/"+self.product_id,updated)[0],400)
         self.assertEqual(self.request("POST","/api/admin/stock-count",{"product_id":self.product_id,"sku":self.key,"count":5,"reason":"count"})[0],400)
         self.assertEqual(self.request("GET","/api/admin/reports",authorised=False)[0],401)
+
+    def test_stale_editor_cannot_overwrite_sale_stock(self):
+        original=self.request("GET","/api/admin/products")[1]["products"]
+        original=next(p for p in original if p["id"]==self.product_id)
+        reference=self.reserve(2)[1]["reference"]
+        self.assertEqual(self.request("POST","/api/admin/order-status",{"order_id":reference,"status":"paid"})[0],200)
+        self.assertEqual(self.request("PUT","/api/admin/products/"+self.product_id,original)[0],400)
+        self.assertEqual(self.stock()["stock"],8)
