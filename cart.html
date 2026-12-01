@@ -28,8 +28,17 @@
 [hidden]{display:none!important}
 @media(max-width:850px){.cap-layout{grid-template-columns:1fr;gap:36px}.gallery{max-width:440px}.cap-main{padding-top:24px}.cap-header{gap:15px}}
 @media(prefers-reduced-motion:reduce){.cap-main .btn{transition:none}}
+
+.cart-row{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:20px;align-items:center}
+.cart-thumbnail{display:block;width:88px;height:88px;background:var(--paper)}
+.cart-thumbnail img{display:block;width:100%;height:100%;object-fit:contain}
+.cart-item-title{font-weight:700}
+.cart-item-copy p{margin:6px 0;font-size:13px}
+.cart-item-description{color:#aaa}
+.cart-item-copy .cart-item-price{color:var(--red);font-size:20px;font-weight:900}
+@media(max-width:480px){.cart-row{grid-template-columns:72px minmax(0,1fr);gap:14px}.cart-thumbnail{width:72px;height:72px}.cart-row>button{grid-column:2;justify-self:start}}
 </style></head><body>
 <header class="cap-header"><a class="brand" href="index.html"><img src="Logo%20for%20dark%20background.png" alt="Kelly K Ministries home"></a><a class="text-link" href="shop.html">Shop</a><a class="text-link" href="cart.html" id="cart-link">Demo cart (0)</a></header>
 <main class="cap-main"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="shop.html">Shop</a> / Demo cart</nav><section class="cart" style="margin-top:0;border-top:0;padding-top:0" id="demo-cart" aria-labelledby="cart-heading"><h1 id="cart-heading" style="font-size:clamp(48px,6vw,80px)">Demo cart</h1><div id="cart-items"></div><p id="cart-total"></p>
 <button class="btn btn-light" id="checkout" type="button">Complete test checkout →</button>
-<p class="demo-note">Test checkout creates a fictional confirmation. No payment or personal details are collected.</p><p id="order-status" role="status"></p></section><p><a class="text-link" href="yhwh-cap.html">Continue shopping →</a></p></main><script src="demo-cart.js"></script></body></html>
+<p class="demo-note">Test checkout creates a fictional confirmation. No payment or personal details are collected.</p><p id="order-status" role="status"></p></section><p><a class="text-link" href="yhwh-cap.html">Continue shopping →</a></p></main><script src="demo-cart.js?v=thumbnails"></script></body></html>

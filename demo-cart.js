@@ -1,3 +1,4 @@
+const colourImages = {"White":"https://static.wixstatic.com/media/e1df27_9e9ad9cf36284075a9ff1a1d1e34f8e5~mv2.png","Black":"https://static.wixstatic.com/media/e1df27_5c4b25c96dae40a3b05fa7f705c8e9b0~mv2.png","Pink":"https://static.wixstatic.com/media/e1df27_e523935f31e0408a8c27bf30c0ff5c39~mv2.png","Red":"https://static.wixstatic.com/media/e1df27_83872324517c43ddae7af1d6614abba2~mv2.png","Baby Blue":"https://static.wixstatic.com/media/e1df27_a8c7702e425c492eac8c73e6decc6216~mv2.png","Black with Red YHWH":"https://static.wixstatic.com/media/e1df27_45b5e1790ff14f489a2039ca239da464~mv2.png"};
 const colours = ['White','Black','Pink','Red','Baby Blue','Black with Red YHWH'];
 const storageKey = 'kkm:demo:cap-cart';
 let cart = [];
@@ -15,8 +16,30 @@ function renderCart() {
   cart.forEach((item,index) => {
     const row = document.createElement('div');
     row.className = 'cart-row';
-    const text = document.createElement('p');
-    text.textContent = item.quantity+' × YHWH Signature Cap · '+item.colour+' · '+money(item.quantity*50);
+    const imageLink = document.createElement('a');
+    imageLink.href = 'yhwh-cap.html';
+    const image = document.createElement('img');
+    image.src = colourImages[item.colour];
+    image.alt = 'YHWH Signature Cap in '+item.colour;
+    image.width = 88;
+    image.height = 88;
+    imageLink.className = 'cart-thumbnail';
+    imageLink.append(image);
+    const text = document.createElement('div');
+    text.className = 'cart-item-copy';
+    const title = document.createElement('a');
+    title.href = 'yhwh-cap.html';
+    title.className = 'cart-item-title';
+    title.textContent = 'YHWH Signature Cap';
+    const description = document.createElement('p');
+    description.className = 'cart-item-description';
+    description.textContent = 'YHWH design with a message about renewing your mind inside the cap.';
+    const options = document.createElement('p');
+    options.textContent = 'Colour: '+item.colour+' · Quantity: '+item.quantity;
+    const price = document.createElement('p');
+    price.className = 'cart-item-price';
+    price.textContent = money(item.quantity*50);
+    text.append(title,description,options,price);
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = 'Remove';
@@ -28,7 +51,7 @@ function renderCart() {
       document.querySelector('#cart-heading').setAttribute('tabindex','-1');
       document.querySelector('#cart-heading').focus({preventScroll:true});
     });
-    row.append(text,remove);
+    row.append(imageLink,text,remove);
     container.append(row);
   });
   if (!cart.length) container.textContent = 'Your demo cart is empty.';
