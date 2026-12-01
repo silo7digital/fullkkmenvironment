@@ -29,7 +29,7 @@
 @media(max-width:850px){.cap-layout{grid-template-columns:1fr;gap:36px}.gallery{max-width:440px}.cap-main{padding-top:24px}.cap-header{gap:15px}}
 @media(prefers-reduced-motion:reduce){.cap-main .btn{transition:none}}
 </style></head><body>
-<header class="cap-header"><a class="brand" href="index.html"><img src="Logo%20for%20dark%20background.png" alt="Kelly K Ministries home"></a><a class="text-link" href="shop.html">Shop</a><a class="text-link" href="#demo-cart" id="cart-link">Demo cart (0)</a></header>
+<header class="cap-header"><a class="brand" href="index.html"><img src="Logo%20for%20dark%20background.png" alt="Kelly K Ministries home"></a><a class="text-link" href="shop.html">Shop</a><a class="text-link" href="cart.html" id="cart-link">Demo cart (0)</a></header>
 <main class="cap-main">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="shop.html">Shop</a> / <a href="shop.html?category=Headwear">Headwear</a> / YHWH Signature Cap</nav>
 <div class="cap-layout">
@@ -43,14 +43,12 @@
 <label>Colour<select name="colour" required><option value="">Choose a colour</option><option>White</option><option>Black</option><option>Pink</option><option>Red</option><option>Baby Blue</option><option>Black with Red YHWH</option></select></label>
 <p class="demo-note" style="margin:0">Colour availability is simulated for this preview.</p>
 <label class="quantity">Quantity<input name="quantity" type="number" min="1" max="10" value="1" required></label>
-<div class="actions"><button class="btn btn-light" type="submit">Add to demo cart →</button><a class="text-link" href="#demo-cart">View cart</a></div>
+<div class="actions"><button class="btn btn-light" type="submit">Add to demo cart →</button><a class="text-link" href="cart.html">View cart</a></div>
 <p id="purchase-status" role="status"></p>
 </form>
 <details open><summary>The message behind the cap</summary><p>Kelly connects YHWH with God’s faithfulness through changing circumstances. The message inside the hat draws on Romans 12:2 and its call to a renewed mind. Together, the designs invite the wearer to remember God’s character and put faith into practice.</p></details>
 <details><summary>Shipping + returns</summary><p>Shipping charges, delivery times and return terms will be confirmed before launch. The demo checkout uses the product subtotal only.</p></details>
 <details><summary>About this product preview</summary><p>The gallery uses existing product photography. Select a colour to add that variant to the demo cart. The main image follows your colour selection. Use the thumbnails to explore other views.</p><a class="text-link" href="https://www.kellykministries.com/product-page/kelly-k-signature-yhwh-hats-6-color-options">Current product listing →</a></details>
 </section></div>
-<section class="cart" id="demo-cart" aria-labelledby="cart-heading"><h2 id="cart-heading">Demo cart</h2><div id="cart-items"></div><p id="cart-total"></p>
-<button class="btn btn-light" id="checkout" type="button">Complete test checkout →</button>
-<p class="demo-note">Test checkout creates a fictional confirmation. No payment or personal details are collected.</p><p id="order-status" role="status"></p></section>
-</main><script src="yhwh-cap.js?v=colourways"></script></body></html>
+
+</main><script src="yhwh-cap.js?v=cart-page"></script></body></html>
