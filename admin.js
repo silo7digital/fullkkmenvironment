@@ -53,11 +53,50 @@ function list() {
   }
 }
 function canLeave() { return !dirty || confirm('Discard the unsaved changes to this product?'); }
+let draggedPhoto = null;
+function movePhoto(from,to) {
+  if(from===to || from<0 || to<0 || from>=images.length || to>=images.length)return;
+  images.splice(to,0,images.splice(from,1)[0]);
+  dirty=true;drawPhotos();updateImageOptions();
+}
+function updateVariantPreview(row) {
+  const image=row.querySelector('.variant-preview');
+  const url=row.querySelector('[data-field="image"]').value;
+  image.hidden=!url;
+  if(url)image.src=url;else image.removeAttribute('src');
+  image.alt=(row.querySelector('[data-field="colour"]').value || 'Variant')+' product image';
+}
 function drawPhotos() {
   $('#photos').replaceChildren();
   images.forEach((url,index)=>{
     const card=document.createElement('div'); card.className='photo';
-    const image=document.createElement('img'); image.src=url; image.alt='Product image '+(index+1);
+    card.draggable=true;card.tabIndex=0;
+    card.setAttribute('aria-label','Product image '+(index+1)+'. Drag to reorder, or use left and right arrow keys.');
+    card.addEventListener('dragstart',event=>{
+      draggedPhoto=index;event.dataTransfer.effectAllowed='move';
+      event.dataTransfer.setData('text/plain',String(index));card.classList.add('dragging');
+    });
+    card.addEventListener('dragover',event=>{
+      if(draggedPhoto===null)return;
+      event.preventDefault();event.dataTransfer.dropEffect='move';card.classList.add('drop-target');
+    });
+    card.addEventListener('dragleave',()=>card.classList.remove('drop-target'));
+    card.addEventListener('drop',event=>{
+      event.preventDefault();
+      if(draggedPhoto!==null)movePhoto(draggedPhoto,index);
+      draggedPhoto=null;
+    });
+    card.addEventListener('dragend',()=>{
+      draggedPhoto=null;
+      document.querySelectorAll('.photo').forEach(photo=>photo.classList.remove('dragging','drop-target'));
+    });
+    card.addEventListener('keydown',event=>{
+      if(event.target!==card || !['ArrowLeft','ArrowRight'].includes(event.key))return;
+      event.preventDefault();
+      const target=index+(event.key==='ArrowLeft'?-1:1);
+      movePhoto(index,target);$('#photos').children[Math.max(0,Math.min(images.length-1,target))]?.focus();
+    });
+    const image=document.createElement('img'); image.src=url; image.alt='Product image '+(index+1);image.draggable=false;
     const remove=document.createElement('button'); remove.type='button'; remove.textContent='Remove';
     remove.addEventListener('click',()=>{images.splice(index,1);dirty=true;drawPhotos();updateImageOptions();});
     card.append(image,remove);$('#photos').append(card);
@@ -69,6 +108,7 @@ function updateImageOptions() {
     select.append(new Option('No variant image',''));
     images.forEach((url,i)=>select.append(new Option('Product image '+(i+1),url)));
     select.value=images.includes(current)?current:'';
+    updateVariantPreview(select.closest('.variant'));
   });
 }
 function addVariant(variant={}) {
@@ -86,7 +126,11 @@ function addVariant(variant={}) {
   const select=document.createElement('select');select.dataset.field='image';label.append(select);
   const remove=document.createElement('button');remove.type='button';remove.className='btn btn-outline';remove.textContent='Remove variant';
   remove.addEventListener('click',()=>{row.remove();dirty=true;});
-  row.append(fields,label,remove);$('#variants').append(row);updateImageOptions();select.value=variant.image||'';
+  const preview=document.createElement('img');preview.className='variant-preview';preview.hidden=true;
+  row.append(fields,label,preview,remove);$('#variants').append(row);updateImageOptions();select.value=variant.image||'';
+  select.addEventListener('change',()=>{dirty=true;updateVariantPreview(row);});
+  fields.addEventListener('input',()=>updateVariantPreview(row));
+  updateVariantPreview(row);
 }
 
 function fillSubcategories(value='') {

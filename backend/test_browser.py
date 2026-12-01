@@ -28,6 +28,25 @@ def run():
                 colours=page.locator('#variants [data-field="colour"]').evaluate_all('(inputs)=>inputs.map(input=>input.value)')
                 assert colours==['White','Black','Pink','Red','Baby Blue','Black with Red YHWH']
                 assert all(page.locator('#variants select').nth(i).input_value() for i in range(6))
+                assert page.locator('#variants .variant-preview:not([hidden])').count()==6
+                assigned=page.locator('#variants select').evaluate_all('(items)=>items.map(item=>item.value)')
+                assert page.locator('#variants .variant-preview').evaluate_all('(items)=>items.map(item=>item.getAttribute("src"))')==assigned
+                original=page.locator('#photos img').evaluate_all('(items)=>items.map(item=>item.getAttribute("src"))')
+                page.locator('#photos .photo').nth(0).drag_to(page.locator('#photos .photo').nth(2))
+                expected=original[1:3]+original[:1]+original[3:]
+                assert page.locator('#photos img').evaluate_all('(items)=>items.map(item=>item.getAttribute("src"))')==expected
+                assert page.locator('#variants select').evaluate_all('(items)=>items.map(item=>item.value)')==assigned
+                page.get_by_role('button',name='Save product →').click()
+                page.get_by_text('Product saved and published to the development shop.',exact=True).wait_for()
+                page.reload()
+                page.locator('#dashboard').wait_for(state='visible')
+                page.locator('#list details[data-category="Headwear"] summary').click()
+                page.get_by_role('button',name='YHWH · Signature Cap · published',exact=True).click()
+                assert page.locator('#photos img').evaluate_all('(items)=>items.map(item=>item.getAttribute("src"))')==expected
+                assert page.locator('#variants select').evaluate_all('(items)=>items.map(item=>item.value)')==assigned
+                page.locator('#variants select').first.select_option(original[1])
+                assert page.locator('#variants .variant-preview').first.get_attribute('src')==original[1]
+                page.once('dialog',lambda dialog:dialog.accept())
                 page.get_by_role('button',name='New product +',exact=True).click()
                 page.get_by_label("Product name",exact=True).fill("Browser test journal")
                 page.get_by_label("Description",exact=True).fill("Mock journal loaded using our custom admin.")
